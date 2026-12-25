@@ -97,6 +97,10 @@ impl Filter for Numberer {
             }
             Block::Div(d) => self.div(d, ctx),
             Block::RawBlock(r) => {
+                if let Some(equation) = self.raw_equation(&r.format, &r.text) {
+                    ctx.skip_children();
+                    return Some(vec![Block::Para(vec![equation])]);
+                }
                 self.raw_labels(&r.format, &r.text);
                 None
             }
@@ -140,7 +144,7 @@ impl Filter for Numberer {
             Inline::Math(m) if m.math_type == MathType::DisplayMath => {
                 if m.text.contains("\\label") {
                     let math = m.text.to_string();
-                    let equation = self.labelled(&math)?;
+                    let equation = self.labelled(&math, false)?;
                     ctx.skip_children();
                     return Some(vec![equation]);
                 }
@@ -150,6 +154,10 @@ impl Filter for Numberer {
                 None
             }
             Inline::RawInline(r) => {
+                if let Some(equation) = self.raw_equation(&r.format, &r.text) {
+                    ctx.skip_children();
+                    return Some(vec![equation]);
+                }
                 self.raw_labels(&r.format, &r.text);
                 None
             }
@@ -268,7 +276,7 @@ impl Numberer {
             }
             .into();
         }
-        if attr.identifier.is_empty() {
+        if attr.identifier.is_empty() && !ids.is_empty() {
             return inner;
         }
         self.mark(&mut attr, "equation");
@@ -580,6 +588,23 @@ impl Numberer {
         }
     }
 
+    /// An equation written as raw TeX, `\begin{align}...`, as the display it
+    /// is: LaTeX counts it, so every other format does, with a label or not.
+    fn raw_equation(&mut self, format: &str, text: &str) -> Option<Inline> {
+        self.kinds.as_ref()?;
+        if !self.in_body
+            || self.output == Output::Latex
+            || !matches!(format, "tex" | "latex")
+            || environment(text)?.0.ends_with('*')
+        {
+            return None;
+        }
+        if take_labels(text).1.is_empty() && self.output == Output::Page {
+            return Some(self.page_equation(Attr::default(), "", &[], text.trim().into()));
+        }
+        self.labelled(text, true)
+    }
+
     /// Labels in LaTeX of the document's own, which only LaTeX has: what
     /// they are of is by how they start.
     fn raw_labels(&mut self, format: &str, text: &str) {
@@ -611,9 +636,12 @@ impl Numberer {
 
     /// A display with `\label`s in it, which are ids: numbered as LaTeX does
     /// it, each row of an `align`, anything else once.
-    fn labelled(&mut self, math: &str) -> Option<Inline> {
+    fn labelled(&mut self, math: &str, raw: bool) -> Option<Inline> {
         let labels = take_labels(math).1;
-        let first = labels.first()?.clone();
+        if labels.is_empty() && !raw {
+            return None;
+        }
+        let first = labels.first().cloned().unwrap_or_default();
         let (name, inner) = match environment(math) {
             Some((name, _)) if name.ends_with('*') => return None,
             Some((name, inner)) if !matches!(name, "equation" | "multline") => (name, inner),

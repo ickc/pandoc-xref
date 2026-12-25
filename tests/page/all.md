@@ -56,3 +56,9 @@ Without a number.
 [see *really* @fig:a, left], [-@eq:a], [@thm:a; @knuth], \ref{fig:a}, \eqref{eq:a} and @sec:one.
 
 ####### Deeper than HTML has {#sec:deep}
+
+\begin{align} g &= h \label{eq:raw} \end{align}
+
+\begin{equation} i \end{equation}
+
+Raw TeX: @eq:raw.

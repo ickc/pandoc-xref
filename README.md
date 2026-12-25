@@ -57,8 +57,10 @@ comes from what it is.
 **Equations.** Where the reader takes attributes on anything (pandoc's
 `attributes` extension, in `commonmark_x`), `$$a = b$${#eq:a}` is the same
 as the span above. (But `commonmark_x` has no citations, and so no
-references.) `\tag{A}` in an equation is its number. An `align` with an id
-has one number; to number its rows, give them labels, as in LaTeX:
+references.) An equation in raw TeX, `\begin{align}…\end{align}`, is counted
+as LaTeX counts it, and is in every format. `\tag{A}` in an equation is its
+number. An `align` with an id has one number; to number its rows, give them
+labels, as in LaTeX:
 
 ```markdown
 $$\begin{align}

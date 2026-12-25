@@ -125,3 +125,17 @@ $$\begin{align} k &= l \label{eq:k} \\ m &= n \notag \\ o &= p \label{eq:o} \end
 ::: {#thm:b .Claim}
 Cap: a claim.
 :::
+
+Raw TeX, counted too, with a label or not:
+
+\begin{align} q &= r \label{eq:raw} \\ s &= t \label{eq:raw2} \end{align}
+
+Ref @eq:raw and \eqref{eq:raw2} end.
+
+\begin{equation} u = v \end{equation}
+
+And one after it:
+
+[$$c = d$$]{#eq:after}
+
+Ref @eq:after end.
