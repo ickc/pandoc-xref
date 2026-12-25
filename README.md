@@ -194,12 +194,16 @@ pixi run test
 
 runs `cargo test` and the scripts of `tests/`: `cases.py` compares with the
 output kept beside each document in `tests/cases` and `tests/port` (after a
-change, `--update`, and read the diff); `formats.py` makes PDFs with LaTeX
-and Typst, HTML, Word, OpenDocument, EPUB and plain text of one document, and
-checks that all say the same; `amsthm.py` compares with pandoc-amsthm.
+change, `--update`, and read the diff), and in `tests/page` for `Page`;
+`formats.py` makes PDFs with LaTeX and Typst, HTML, Word, OpenDocument, EPUB
+and plain text of one document, and checks that all say the same; `amsthm.py`
+compares with pandoc-amsthm.
 
 The filter is also a Rust library, on
 [panir](https://github.com/ickc/panir)'s types: `pandoc_xref::xref(&mut doc,
-&conversion)`.
+&conversion)`. For a live preview, `pandoc_xref::Page` writes a document block by
+block with a place where each number goes, for the page to count: a block then
+never changes because of another. Its documentation says what the page is
+given.
 
 BSD-3-Clause.

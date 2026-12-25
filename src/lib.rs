@@ -12,6 +12,7 @@
 
 mod kinds;
 mod number;
+mod page;
 mod port;
 mod refs;
 mod theorems;
@@ -25,6 +26,7 @@ use refs::{Index, Refs};
 use theorems::Theorems;
 use writer::{Sections, Writer};
 
+pub use page::Page;
 pub use port::port;
 
 const LATEX_LIKE: [&str; 2] = ["latex", "beamer"];
@@ -64,8 +66,30 @@ const CSS: &str = "<style>
 :where(.xref-row > figure) { box-sizing: border-box; margin: 0; padding: 0 0.5%; }
 </style>";
 
+thread_local! {
+    static QUIET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// No warnings on this thread while it lives: a preview reads a document at
+/// every key, half written.
+struct Quiet(bool);
+
+impl Quiet {
+    fn new() -> Self {
+        Quiet(QUIET.replace(true))
+    }
+}
+
+impl Drop for Quiet {
+    fn drop(&mut self) {
+        QUIET.set(self.0);
+    }
+}
+
 fn warn(message: impl std::fmt::Display) {
-    eprintln!("[pandoc-xref] warning: {message}");
+    if !QUIET.get() {
+        eprintln!("[pandoc-xref] warning: {message}");
+    }
 }
 
 fn add_header_include(meta: &mut Meta, block: Block, at_start: bool) {

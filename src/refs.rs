@@ -70,6 +70,8 @@ pub(crate) struct Refs {
     pub latex: bool,
     /// Whether figures and the like are ours, not only theorems.
     pub all_kinds: bool,
+    /// For a page that counts: places, and any id may be there.
+    pub page: bool,
     /// The ids warned about.
     warned: BTreeSet<String>,
     /// What comes before the colon of the known ids (`fig`).
@@ -94,13 +96,15 @@ impl Refs {
             index,
             latex,
             all_kinds,
+            page: false,
             warned: BTreeSet::new(),
             prefixes,
         }
     }
 
     fn known(&self, id: &str) -> bool {
-        self.index.entries.contains_key(id)
+        self.page
+            || self.index.entries.contains_key(id)
             || (self.latex && self.index.unnumbered.contains_key(id))
     }
 
@@ -125,6 +129,10 @@ impl Refs {
 
     /// One thing: its number, after its name unless the citation has a `-`.
     fn one(&self, c: &Citation) -> Vec<Inline> {
+        if self.page {
+            let bare = c.mode == CitationMode::SuppressAuthor;
+            return vec![crate::page::place(&c.id, bare.then_some("number"))];
+        }
         let (name, parentheses) = match self.index.entries.get(c.id.as_str()) {
             Some(e) => (e.name.as_str(), e.parentheses),
             None => (self.index.unnumbered[c.id.as_str()].as_str(), false),
@@ -141,7 +149,7 @@ impl Refs {
 
     /// A citation of numbered things only: `@a` in the sentence, `[@a; @b]`
     /// in parentheses, without them if every name is left out.
-    fn cite(&self, cite: &Cite) -> Option<Vec<Inline>> {
+    pub fn cite(&self, cite: &Cite) -> Option<Vec<Inline>> {
         if cite.citations.is_empty() || !cite.citations.iter().all(|c| self.known(&c.id)) {
             return None;
         }
