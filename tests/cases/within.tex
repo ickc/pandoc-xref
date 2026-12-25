@@ -1,0 +1,182 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{newfloat}
+\makeatletter\@ifundefined{algorithm}{\DeclareFloatingEnvironment[name={Alg.},within=section]{algorithm}}{}\makeatother
+\counterwithin{figure}{section}
+\counterwithin{table}{subsection}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Within},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Within}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Before the first section}]{a.png}}
+\caption{Before the first section}\label{fig:zero}
+\end{figure}
+
+\section{One}\label{one}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={A}]{a.png}}
+\caption{A}\label{fig:a}
+\end{figure}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{A}\label{tbl:a}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+\begin{equation}\label{eq:a}
+a
+\end{equation}
+
+\subsection{Sub}\label{sub}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{B}\label{tbl:b}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={B}]{a.png}}
+\caption{B}\label{fig:b}
+\end{figure}
+
+\section*{Not numbered}\label{not-numbered}
+\addcontentsline{toc}{section}{Not numbered}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={C}]{a.png}}
+\caption{C}\label{fig:c}
+\end{figure}
+
+\section{Two}\label{two}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={D}]{a.png}}
+\caption{D}\label{fig:d}
+\end{figure}
+
+\begin{equation}\label{eq:b}
+b
+\end{equation}
+
+\begin{algorithm}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Do this.
+\end{enumerate}
+
+\caption{The caption.}\label{alg:a}
+
+\end{algorithm}
+
+Figure~\ref{fig:zero}, Figure~\ref{fig:a}, Figure~\ref{fig:b}, Figure~\ref{fig:c}, Figure~\ref{fig:d}, Table~\ref{tbl:a}, Table~\ref{tbl:b}, Equation~\eqref{eq:a}, Equation~\eqref{eq:b}, algorithm~\ref{alg:a}.
+
+\end{document}

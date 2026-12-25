@@ -1,0 +1,9 @@
+One
+
+[Not ours: the metadata has only amsthm]
+
+a
+
+Theorem 1. A theorem.
+
+Theorem 1, but @fig:a, @eq:a and @sec:one.

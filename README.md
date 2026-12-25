@@ -1,0 +1,205 @@
+# pandoc-xref
+
+A [pandoc](https://pandoc.org) filter that numbers figures, tables,
+equations, listings, sections and theorems, and makes references to them:
+
+```markdown
+![The fit, and its bands](fit.png){#fig:fit}
+
+[$$E = mc^2$$]{#eq:energy}
+
+By @eq:energy, the bands in @fig:fit are narrow.
+```
+
+> By Equation (1), the bands in Figure 1 are narrow.
+
+The model is LaTeX's `\label` and `\ref`. In LaTeX the filter writes just
+those, and LaTeX does the numbering; in every other format (HTML, Word,
+EPUB, Typst, plain text, ...) it computes the same numbers and writes them.
+
+This is not [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref),
+which does much the same with a syntax of its own; the two are separate
+projects and do not read each other's documents. What a document says here
+is only what pandoc itself reads as an attribute or a citation. A second
+program, `pandoc-xref-port`, rewrites a document from pandoc-crossref's
+syntax: see [Porting](#porting-from-pandoc-crossref).
+
+**Status: alpha.** The syntax may still change; [CHANGELOG.md](CHANGELOG.md)
+will say so.
+
+## Usage
+
+```sh
+cargo install --git https://github.com/ickc/pandoc-xref
+pandoc --filter pandoc-xref --citeproc --number-sections paper.md -o paper.pdf
+```
+
+It is a program on its own, which needs nothing but pandoc 3 and does not
+call it. Put it before `--citeproc`, which would take the references for
+citations of a bibliography.
+
+## What is numbered
+
+| | Write | Numbered if it has |
+|---|---|---|
+| Figure | `![Caption](a.png){#fig:a}` | a caption |
+| Table | `: Caption {#tbl:a}` | a caption |
+| Equation | `[$$a = b$$]{#eq:a}` | an id |
+| Listing | a div with the class `listing` | a caption |
+| Section | `# Heading {#sec:a}` | (always) |
+| Theorem | [pandoc-amsthm](https://github.com/ickc/pandoc-amsthm)'s divs | as that has it |
+
+As in LaTeX, a caption gets a number whether or not anything refers to it.
+The class `unnumbered` takes the number away, from any of them. The `fig:`
+of an id is a habit, not a rule: the id can be anything, and what a thing is
+comes from what it is.
+
+**Equations.** Where the reader takes attributes on anything (pandoc's
+`attributes` extension, in `commonmark_x`), `$$a = b$${#eq:a}` is the same
+as the span above. (But `commonmark_x` has no citations, and so no
+references.) `\tag{A}` in an equation is its number. An `align` with an id
+has one number; to number its rows, give them labels, as in LaTeX:
+
+```markdown
+$$\begin{align}
+a &= b \label{eq:first} \\
+c &= d \notag \\
+e &= f \label{eq:last}
+\end{align}$$
+```
+
+**Listings, and anything else with more in it than an image**, are divs that
+end with their caption, a paragraph:
+
+````markdown
+::: {#lst:sort .listing}
+```python
+sorted(x)
+```
+
+Sorting, by default.
+:::
+````
+
+A div with the class `figure` is a figure in the same way. Images in it are
+subfigures, if they have a caption or an id; a paragraph of images is a row:
+
+```markdown
+::: {#fig:both .figure}
+![Before](a.png){#fig:before width=50%}
+![After](b.png){#fig:after width=50%}
+
+The two of them.
+:::
+```
+
+`@fig:before` is then "Figure 1a".
+
+## References
+
+A reference is a citation of an id:
+
+| Write | Get |
+|---|---|
+| `@fig:a` | Figure 1 |
+| `[@fig:a]` | (Figure 1) |
+| `[-@fig:a]` | 1 |
+| `[see @fig:a, left]` | (see Figure 1, left) |
+| `[@fig:a; @eq:b]` | (Figure 1; Equation (2)) |
+| `Figures [-@fig:a; -@fig:b]` | Figures 1, 2 |
+| `\ref{fig:a}`, `\eqref{eq:b}` | 1, (2) |
+
+An id that is nowhere in the document is left as it was, with a warning: a
+bibliography may have it, or another chapter, if the document is one of
+several.
+
+## Options
+
+In the metadata; these are all of them:
+
+```yaml
+xref:
+  within: section         # number everything within sections: Figure 2.1
+  figure:
+    name: Fig.            # in captions, and in references
+    reference: figure     # in references, if not the same
+  table: {within: none}   # as above, for one kind
+  algorithm:              # another kind: a div with the class `algorithm`
+    name: Algorithm
+  css: false              # no style of the filter's in HTML
+  top-level-division: part
+```
+
+`within` takes `part`, `chapter`, `section`, `subsection`, ... or `none`.
+Unless it is given, numbers are as the document class has them: through the
+document, or within chapters in `book`, `report` and other classes that
+pandoc knows to have chapters. For a class that it does not know, say
+`within: chapter`, so that the other formats number as the class does.
+
+Pandoc does not tell a filter of its `--top-level-division`: if you use
+that option, say the same here.
+
+`xref: false` turns everything off but theorems.
+
+## Theorems
+
+With an `amsthm:` map in the metadata, the filter does what
+[pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) 4 does, and takes
+its place: do not run both. A document that has that map and no `xref:` gets
+theorems and nothing else, so the filter can replace `amsthm.lua` in a
+project as it is. `xref: true` adds the rest.
+
+## Porting from pandoc-crossref
+
+```sh
+pandoc --filter pandoc-xref-port -s old.md -o new.md
+```
+
+Run it once, and read what it lists. It changes
+
+- `$$...$$ {#eq:a}` to a span with the id, and figure divs, code blocks with
+  a caption and table divs to what is above;
+- `[@fig:a]`, "fig. 1" there, to `@fig:a`; `@Fig:a` too; and
+  `[@fig:a; @fig:b]` to `Figures [-@fig:a; -@fig:b]`;
+- the options `chapters`, `figureTitle`, `figPrefix` and their like to an
+  `xref:` map. It warns of those that have nothing in their place, the
+  templates above all.
+
+Two differences to expect: a figure or table with a caption and no id now
+has a number, as in LaTeX, so those after it may move up by one; and names
+are whole words, "Figure 1" for "fig. 1", unless `xref:` says otherwise.
+
+Pandoc writes the whole document anew, in its own layout. If you keep
+documents formatted, with [panblack](https://github.com/ickc/panblack) for
+one, format it before and after, and the difference is the porting.
+
+## Limits
+
+- There are no lists of figures or tables outside of LaTeX, and no ranges
+  (`Figures 1-3`).
+- `\appendix` is LaTeX's; other formats go on counting.
+- With parts at the top, other formats number a chapter within its part, as
+  pandoc numbers its heading, where LaTeX goes on through the parts.
+- Section numbers are those of `--number-sections`. Without it the headings
+  have none to match.
+- In Word, the subfigures of a figure are all in one row.
+- An id given twice: a reference goes to the first, in LaTeX to the last.
+  The filter warns.
+
+## Development
+
+```sh
+pixi run test
+```
+
+runs `cargo test` and the scripts of `tests/`: `cases.py` compares with the
+output kept beside each document in `tests/cases` and `tests/port` (after a
+change, `--update`, and read the diff); `formats.py` makes PDFs with LaTeX
+and Typst, HTML, Word, OpenDocument, EPUB and plain text of one document, and
+checks that all say the same; `amsthm.py` compares with pandoc-amsthm.
+
+The filter is also a Rust library, on
+[panir](https://github.com/ickc/panir)'s types: `pandoc_xref::xref(&mut doc,
+&conversion)`.
+
+BSD-3-Clause.

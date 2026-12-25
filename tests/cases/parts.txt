@@ -1,0 +1,17 @@
+
+
+One
+
+[Figure 1: A]
+
+Chapter
+
+[Figure 1.1.1: B]
+
+    code
+
+Listing 1.1.1: A listing.
+
+Section
+
+Figure 1, Figure 1.1.1, Listing 1.1.1, Part 1, Chapter 1.1, Section 1.1.1.

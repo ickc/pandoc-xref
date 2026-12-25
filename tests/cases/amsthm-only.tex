@@ -1,0 +1,15 @@
+\section{One}\label{sec:one}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Not ours: the metadata has only amsthm}]{a.png}}
+\caption{Not ours: the metadata has only \protect\texttt{amsthm}}\label{fig:a}
+\end{figure}
+
+\protect\phantomsection\label{eq:a}{\[a\]}
+
+\begin{Theorem}\label{thm:a}
+A theorem.
+\end{Theorem}
+
+Theorem~\ref{thm:a}, but @fig:a, @eq:a and @sec:one.

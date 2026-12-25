@@ -1,0 +1,18 @@
+[package]
+name = "pandoc-xref"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Numbered figures, tables, equations, listings, sections and theorems, and references to them, the same in every pandoc format"
+license = "BSD-3-Clause"
+repository = "https://github.com/ickc/pandoc-xref"
+keywords = ["pandoc", "markdown", "filter", "cross-reference", "latex"]
+categories = ["text-processing", "command-line-utilities"]
+
+[dependencies]
+panir = { git = "https://github.com/ickc/panir", rev = "9b9fe183ceff2fe107572445d7ad335604d737db" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

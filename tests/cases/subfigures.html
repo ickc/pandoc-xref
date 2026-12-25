@@ -1,0 +1,52 @@
+<figure id="fig:rows">
+<div class="xref-row">
+<figure id="fig:l" style="width:50%">
+<img src="a.png" style="width:100.0%" alt="Left, by Equation (1)" />
+<figcaption><span class="xref-label">(a)</span> Left, by Equation (<a href="#eq:a">1</a>)</figcaption>
+</figure>
+<figure id="fig:r" style="width:50%">
+<img src="b.png" style="width:100.0%" />
+<figcaption><span class="xref-label">(b)</span></figcaption>
+</figure>
+</div>
+<div class="xref-row">
+<figure id="below" style="width:30%">
+<img src="c.png" style="width:100.0%" alt="Below" />
+<figcaption><span class="xref-label">(c)</span> Below</figcaption>
+</figure>
+</div>
+<figcaption><span class="xref-label">Figure 1:</span> Two rows, <em>of three</em>.</figcaption>
+</figure>
+<figure id="fig:shared">
+<div class="xref-row">
+<figure style="width:32%">
+<img src="a.png" />
+</figure>
+<figure style="width:32%">
+<img src="b.png" />
+</figure>
+<figure style="width:32%">
+<img src="c.png" />
+</figure>
+</div>
+<figcaption><span class="xref-label">Figure 2:</span> Images with no captions and no ids are no subfigures.</figcaption>
+</figure>
+<figure id="fig:one">
+<img src="a.png" style="width:20.0%" alt="What it shows, for who cannot see it" />
+<figcaption><span class="xref-label">Figure 3:</span> A long caption of one image.</figcaption>
+</figure>
+<figure id="fig:text">
+<p>Some text is a figure too, <span id="eq:a" class="xref-equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math><span class="xref-number">(1)</span></span> included.</p>
+<ul>
+<li>a list</li>
+</ul>
+<figcaption><span class="xref-label">Figure 4:</span> Its caption.</figcaption>
+</figure>
+<div id="fig:none" class="figure">
+<figure>
+<img src="a.png" alt="No caption paragraph" />
+<figcaption><span class="xref-label">Figure 5:</span> No caption paragraph</figcaption>
+</figure>
+</div>
+<p>Figure <a href="#fig:rows">1</a>, Figure <a href="#fig:l">1a</a>, Figure <a href="#fig:r">1b</a>, Figure <a href="#below">1c</a>, Figure <a href="#fig:shared">2</a>, Figure <a href="#fig:one">3</a>, Figure <a href="#fig:text">4</a>.</p>
+%% [pandoc-xref] warning: the figure fig:none has no caption, a paragraph that ends it, and gets no number

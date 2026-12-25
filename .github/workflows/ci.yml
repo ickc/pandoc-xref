@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.84.2
+          locked: true
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked
+      - run: pixi run python tests/cases.py
+      # the oldest Rust Cargo.toml's rust-version claims
+      - name: Build on Rust 1.97
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          rustup toolchain install 1.97 --profile minimal
+          cargo +1.97 check --locked
+
+  # that every format says the same, and that theorems are pandoc-amsthm's
+  formats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ickc/pandoc-amsthm
+          ref: v4.0.0
+          path: pandoc-amsthm
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.84.2
+          environments: pdf
+          locked: true
+      - run: cargo build --locked
+      - run: pixi run -e pdf python tests/formats.py --need latex,typst
+      - run: pixi run -e pdf python tests/amsthm.py "$(find pandoc-amsthm -name amsthm.lua -not -path '*/tests/*' | head -1)" pandoc-amsthm/tests/cases

@@ -1,0 +1,39 @@
+<figure id="fig:a">
+<img src="a.png" alt="A" />
+<figcaption><span class="xref-label">Figure 1:</span> A</figcaption>
+</figure>
+<figure id="fig:b">
+<img src="a.png" alt="B" />
+<figcaption><span class="xref-label">Figure 2:</span> B</figcaption>
+</figure>
+<p><span id="eq:a" class="xref-equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a = b</annotation></semantics></math><span class="xref-number">(1)</span></span></p>
+<div id="thm:a" class="Theorem amsthm amsthm-plain">
+<p><span class="amsthm-title"><strong>Theorem 1.</strong></span> <em>Italic: Figure <a href="#fig:a">1</a>, (Figure <a href="#fig:a">1</a>), (<a href="#eq:a">1</a>), (see <em>really</em> Figure <a href="#fig:a">1</a>, left) and</em> <span id="eq:c" class="xref-equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math><span class="xref-number">(2)</span></span><em>.</em></p>
+</div>
+<ul>
+<li>Figure <a href="#fig:a">1</a></li>
+<li>(Figure <a href="#fig:a">1</a>)</li>
+<li><a href="#fig:a">1</a></li>
+<li>(<a href="#eq:a">1</a>)</li>
+<li>(see Figure <a href="#fig:a">1</a>, left)</li>
+<li>Figure <a href="#fig:a">1</a> (left)</li>
+<li>(Figure <a href="#fig:a">1</a>; Figure <a href="#fig:b">2</a>)</li>
+<li>Figures <a href="#fig:a">1</a>, <a href="#fig:b">2</a></li>
+<li>Figure <a href="#fig:a">1</a> (Figure <a href="#fig:b">2</a>)</li>
+<li>(Figure <a href="#fig:a">1</a>; Theorem <a href="#thm:a">1</a>)</li>
+<li><a href="#fig:a">1</a>, (<a href="#eq:a">1</a>) and <a href="#eq:a">1</a></li>
+<li><span class="citation" data-cites="knuth">[@knuth]</span> and <span class="citation" data-cites="knuth">@knuth</span></li>
+<li><span class="citation" data-cites="fig:a knuth">[@fig:a; @knuth]</span></li>
+<li><span class="citation" data-cites="Fig:a">@Fig:a</span></li>
+<li><span class="citation" data-cites="fig:none">@fig:none</span>, <span class="citation" data-cites="fig:none">@fig:none</span> and </li>
+<li>A note.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
+</ul>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>In a note, Equation (<a href="#eq:a">1</a>).<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+%% [pandoc-xref] warning: a citation mixes ids of this document with other keys, and is left to citeproc: [@fig:a; @knuth]
+%% [pandoc-xref] warning: @Fig:a is not an id of this document; @fig:a gives the name and the number (see https://ickc.github.io/pandoc-amsthm/porting.html)
+%% [pandoc-xref] warning: @fig:none: nothing numbered in this document has this id

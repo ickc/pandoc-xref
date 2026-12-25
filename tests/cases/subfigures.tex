@@ -1,0 +1,61 @@
+\begin{figure}
+\centering
+\begin{subfigure}[t]{0.5\linewidth}\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Left, by Equation~(1)}]{a.png}
+\caption{Left, by Equation~\eqref{eq:a}}\label{fig:l}
+\end{subfigure}%
+\begin{subfigure}[t]{0.5\linewidth}\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{b.png}
+\caption{}\label{fig:r}
+\end{subfigure}
+
+\begin{subfigure}[t]{0.3\linewidth}\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Below}]{c.png}
+\caption{Below}\label{below}
+\end{subfigure}
+\caption{Two rows, \emph{of three}.}\label{fig:rows}
+\end{figure}
+
+\begin{figure}
+\centering
+\begin{subfigure}[t]{0.32\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio]{a.png}}
+\end{subfigure}%
+\begin{subfigure}[t]{0.32\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio]{b.png}}
+\end{subfigure}%
+\begin{subfigure}[t]{0.32\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio]{c.png}}
+\end{subfigure}
+\caption{Images with no captions and no ids are no subfigures.}\label{fig:shared}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.2\linewidth,height=\textheight,keepaspectratio,alt={What it shows, for who cannot see it}]{a.png}
+\caption{A long caption of one image.}\label{fig:one}
+\end{figure}
+
+\begin{figure}
+\centering
+Some text is a figure too, \begin{equation}\label{eq:a}
+a
+\end{equation} included.
+
+\begin{itemize}
+\tightlist
+\item
+  a list
+\end{itemize}
+\caption{Its caption.}\label{fig:text}
+\end{figure}
+
+\protect\phantomsection\label{fig:none}
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={No caption paragraph}]{a.png}}
+\caption{No caption paragraph}
+\end{figure}
+
+Figure~\ref{fig:rows}, Figure~\ref{fig:l}, Figure~\ref{fig:r}, Figure~\ref{below}, Figure~\ref{fig:shared}, Figure~\ref{fig:one}, Figure~\ref{fig:text}.
+%% [pandoc-xref] warning: the figure fig:none has no caption, a paragraph that ends it, and gets no number

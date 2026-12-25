@@ -1,0 +1,48 @@
+\section{One}\label{sec:one}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.3\linewidth,height=\textheight,keepaspectratio,alt={A caption}]{a.png}
+\caption{A caption}\label{fig:a}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={No id, but a caption, and so a number}]{a.png}}
+\caption{No id, but a caption, and so a number}
+\end{figure}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Of a table}\label{tbl:a}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+\begin{equation}\label{eq:a}
+a = b
+\end{equation}
+
+\[c = d\]
+
+\begin{listing}
+
+\begin{verbatim}
+sorted(x)
+\end{verbatim}
+
+\caption{Sorting, with \emph{markup} and Figure~\ref{fig:a}.}\label{lst:a}
+
+\end{listing}
+
+\subsection{Two}\label{sec:two}
+
+By Figure~\ref{fig:a}, Table~\ref{tbl:a}, Equation~\eqref{eq:a}, Listing~\ref{lst:a}, Section~\ref{sec:one} and Section~\ref{sec:two}.

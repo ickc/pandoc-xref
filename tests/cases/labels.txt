@@ -1,0 +1,22 @@
+The display is its label’s:
+a = b  (1)
+and so is
+
+c = d  (2)
+
+$$\begin{aligned}
+a &= \begin{cases} 1 \\ 2 \end{cases}\qquad(3) \\
+b &= c   \\
+d &= e\qquad(4) \\[2pt]
+f &= g\qquad(\text{A}) \\
+h &= i\qquad(5)\end{aligned}$$
+
+$$\begin{aligned} a &= b \\ c &= d \end{aligned}\qquad(6)$$
+
+$$\begin{align*} no &= number \label{eq:star} \end{align*}$$
+
+$$\begin{gathered} j\qquad(7)\end{gathered}$$
+
+Equation (1), Equation (2), Equation (3), (Equation (A)), (5), Equation (6), Equation (6), @eq:star, Equation (7), @fig:raw, (5).
+%% [pandoc-xref] warning: @eq:star: nothing numbered in this document has this id
+%% [pandoc-xref] warning: @fig:raw: nothing numbered in this document has this id

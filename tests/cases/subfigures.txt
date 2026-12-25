@@ -1,0 +1,30 @@
+[(a) Left, by Equation (1)]
+
+[(b)]
+
+[(c) Below]
+
+Figure 1: Two rows, of three.
+
+[]
+
+[]
+
+[]
+
+Figure 2: Images with no captions and no ids are no subfigures.
+
+[Figure 3: A long caption of one image.]
+
+Some text is a figure too,
+a  (1)
+included.
+
+- a list
+
+Figure 4: Its caption.
+
+[Figure 5: No caption paragraph]
+
+Figure 1, Figure 1a, Figure 1b, Figure 1c, Figure 2, Figure 3, Figure 4.
+%% [pandoc-xref] warning: the figure fig:none has no caption, a paragraph that ends it, and gets no number

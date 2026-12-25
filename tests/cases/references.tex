@@ -1,0 +1,60 @@
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={A}]{a.png}}
+\caption{A}\label{fig:a}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={B}]{a.png}}
+\caption{B}\label{fig:b}
+\end{figure}
+
+\begin{equation}\label{eq:a}
+a = b
+\end{equation}
+
+\begin{Theorem}\label{thm:a}
+Italic: Figure~\ref{fig:a}, (Figure~\ref{fig:a}), \eqref{eq:a}, (see \emph{really} Figure~\ref{fig:a}, left) and \begin{equation}\label{eq:c}
+c
+\end{equation}.
+\end{Theorem}
+
+\begin{itemize}
+\tightlist
+\item
+  Figure~\ref{fig:a}
+\item
+  (Figure~\ref{fig:a})
+\item
+  \ref{fig:a}
+\item
+  \eqref{eq:a}
+\item
+  (see Figure~\ref{fig:a}, left)
+\item
+  Figure~\ref{fig:a} (left)
+\item
+  (Figure~\ref{fig:a}; Figure~\ref{fig:b})
+\item
+  Figures \ref{fig:a}, \ref{fig:b}
+\item
+  Figure~\ref{fig:a} (Figure~\ref{fig:b})
+\item
+  (Figure~\ref{fig:a}; Theorem~\ref{thm:a})
+\item
+  \ref{fig:a}, \eqref{eq:a} and \ref{eq:a}
+\item
+  {[}@knuth{]} and @knuth
+\item
+  {[}@fig:a; @knuth{]}
+\item
+  @Fig:a
+\item
+  @fig:none, @fig:none and \ref{fig:none}
+\item
+  A note.\footnote{In a note, Equation~\eqref{eq:a}.}
+\end{itemize}
+%% [pandoc-xref] warning: a citation mixes ids of this document with other keys, and is left to citeproc: [@fig:a; @knuth]
+%% [pandoc-xref] warning: @Fig:a is not an id of this document; @fig:a gives the name and the number (see https://ickc.github.io/pandoc-amsthm/porting.html)
+%% [pandoc-xref] warning: @fig:none: nothing numbered in this document has this id

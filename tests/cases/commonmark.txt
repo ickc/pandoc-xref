@@ -1,0 +1,5 @@
+a = b  (1)
+
+[A figure]
+
+@eq:a and @fig:a.

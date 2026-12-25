@@ -1,0 +1,82 @@
+\section*{Not counted}\label{sec:none}
+\addcontentsline{toc}{section}{Not counted}
+
+\section{Counted}\label{sec:one}
+
+\begingroup\captionsetup{labelformat=empty}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Not counted}]{a.png}}
+\caption{Not counted}\label{fig:none}
+\end{figure}
+
+\addtocounter{figure}{-1}\endgroup
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Counted}]{a.png}}
+\caption{Counted}\label{fig:a}
+\end{figure}
+
+\begingroup\captionsetup{labelformat=empty}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Not counted}\label{tbl:none}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+\addtocounter{table}{-1}\endgroup
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Counted}\label{tbl:a}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+\protect\phantomsection\label{eq:none}{\[a\]}
+
+\begin{equation}\label{eq:b}
+b
+\end{equation}
+
+\begingroup\captionsetup{labelformat=empty}
+
+\begin{figure}
+\centering
+\begin{subfigure}[t]{0.48\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Left}]{a.png}}
+\caption{Left}\label{fig:l}
+\end{subfigure}%
+\begin{subfigure}[t]{0.48\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Right}]{b.png}}
+\caption{Right}
+\end{subfigure}
+\caption{Not counted.}\label{fig:rows}
+\end{figure}
+
+\addtocounter{figure}{-1}\endgroup
+
+Section~\ref{sec:one}, Figure~\ref{fig:a}, Table~\ref{tbl:a}, Equation~\eqref{eq:b}; Section~\ref{sec:none}, Figure~\ref{fig:none}, Figure~\ref{fig:l}.
+%% [pandoc-xref] warning: a reference to sec:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to fig:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to fig:l, which has no number; LaTeX prints the last number before it, other output leaves it unresolved

@@ -1,0 +1,23 @@
+One
+
+[Figure 1: A caption]
+
+[Figure 2: No id, but a caption, and so a number]
+
+  a   b
+  --- ---
+  1   2
+
+  : Table 1: Of a table {#tbl:a}
+
+a = b  (1)
+
+c = d
+
+    sorted(x)
+
+Listing 1: Sorting, with markup and Figure 1.
+
+Two
+
+By Figure 1, Table 1, Equation (1), Listing 1, Section 1 and Section 1.1.

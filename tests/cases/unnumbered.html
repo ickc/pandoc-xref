@@ -1,0 +1,59 @@
+<h1 class="unnumbered" id="sec:none">Not counted</h1>
+<h1 data-number="1" id="sec:one"><span class="header-section-number">1</span> Counted</h1>
+<figure id="fig:none">
+<img src="a.png" alt="Not counted" />
+<figcaption aria-hidden="true">Not counted</figcaption>
+</figure>
+<figure id="fig:a">
+<img src="a.png" alt="Counted" />
+<figcaption><span class="xref-label">Figure 1:</span> Counted</figcaption>
+</figure>
+<table id="tbl:none">
+<caption>Not counted</caption>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<table id="tbl:a">
+<caption><span class="xref-label">Table 1:</span> Counted</caption>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><span id="eq:none" class="unnumbered"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span></p>
+<p><span id="eq:b" class="xref-equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math><span class="xref-number">(1)</span></span></p>
+<figure id="fig:rows">
+<div class="xref-row">
+<figure id="fig:l" style="width:48%">
+<img src="a.png" alt="Left" />
+<figcaption><span class="xref-label">(a)</span> Left</figcaption>
+</figure>
+<figure style="width:48%">
+<img src="b.png" alt="Right" />
+<figcaption><span class="xref-label">(b)</span> Right</figcaption>
+</figure>
+</div>
+<figcaption>Not counted.</figcaption>
+</figure>
+<p>Section <a href="#sec:one">1</a>, Figure <a href="#fig:a">1</a>, Table <a href="#tbl:a">1</a>, Equation (<a href="#eq:b">1</a>); <span class="citation" data-cites="sec:none">@sec:none</span>, <span class="citation" data-cites="fig:none">@fig:none</span>, <span class="citation" data-cites="fig:l">@fig:l</span>.</p>
+%% [pandoc-xref] warning: a reference to sec:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to fig:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to fig:l, which has no number; LaTeX prints the last number before it, other output leaves it unresolved

@@ -1,0 +1,27 @@
+The display is its label's: \begin{equation}\label{eq:one}
+a = b
+\end{equation} and so is
+
+\begin{equation}\label{eq:two}
+c = d
+\end{equation}
+
+\begin{align}
+a &= \begin{cases} 1 \\ 2 \end{cases} \label{eq:first} \\
+b &= c \notag \\
+d &= e \\[2pt]
+f &= g \tag{A} \label{eq:tagged} \\
+h &= i \label{eq:last} \end{align}
+
+\begin{equation}\label{eq:out}
+\begin{aligned} a &= b \\ c &= d \end{aligned}
+\end{equation}
+
+\begin{align*} no &= number \label{eq:star} \end{align*}
+
+\begin{gather} j \label{eq:gather} \end{gather}
+
+\begin{figure} \label{fig:raw} \end{figure}
+
+Equation~\eqref{eq:one}, Equation~\eqref{eq:two}, Equation~\eqref{eq:first}, (Equation~\eqref{eq:tagged}), \eqref{eq:last}, Equation~\eqref{eq:out}, Equation~\eqref{eq:out}, @eq:star, Equation~\eqref{eq:gather}, Figure~\ref{fig:raw}, \eqref{eq:last}.
+%% [pandoc-xref] warning: @eq:star: nothing numbered in this document has this id

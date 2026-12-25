@@ -1,0 +1,34 @@
+Not counted
+
+Counted
+
+[Not counted]
+
+[Figure 1: Counted]
+
+  a   b
+  --- ---
+  1   2
+
+  : Not counted {#tbl:none}
+
+  a   b
+  --- ---
+  1   2
+
+  : Table 1: Counted {#tbl:a}
+
+a
+
+b  (1)
+
+[(a) Left]
+
+[(b) Right]
+
+Not counted.
+
+Section 1, Figure 1, Table 1, Equation (1); @sec:none, @fig:none, @fig:l.
+%% [pandoc-xref] warning: a reference to sec:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to fig:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to fig:l, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
