@@ -19,6 +19,8 @@ pub(crate) enum Output {
     Latex,
     Html,
     Typst,
+    /// HTML for a page that counts (page.rs).
+    Page,
     /// Text, whose writer in pandoc shows no caption of a figure but an
     /// image's: as pandoc has it.
     Plain,
@@ -57,6 +59,21 @@ impl Filter for Numberer {
 
     fn block(&mut self, x: &mut Block, ctx: &mut Ctx) -> Option<Vec<Block>> {
         match x {
+            Block::Header(h) if self.output == Output::Page => {
+                if h.attr.has_class("unnumbered") {
+                    return None;
+                }
+                // (the level too: HTML has a paragraph for a heading of level
+                // 7, and may put a heading's attributes on a section)
+                h.attr.set("data-xref", format!("section {}", h.level));
+                if let Some(kinds) = &self.kinds {
+                    h.attr.set("data-xref-name", kinds.heading_name(h.level));
+                }
+                if let Some(how) = self.theorems.as_ref().and_then(|t| t.heading_as(h)) {
+                    h.attr.set("data-xref-theorems", how);
+                }
+                None
+            }
             Block::Header(h) if self.in_body => {
                 if let Some(theorems) = &mut self.theorems {
                     theorems.heading(h);
@@ -80,6 +97,10 @@ impl Filter for Numberer {
             }
             Block::Div(d) => self.div(d, ctx),
             Block::RawBlock(r) => {
+                if let Some(equation) = self.raw_equation(&r.format, &r.text) {
+                    ctx.skip_children();
+                    return Some(vec![Block::Para(vec![equation])]);
+                }
                 self.raw_labels(&r.format, &r.text);
                 None
             }
@@ -96,6 +117,7 @@ impl Filter for Numberer {
                 let number = self.number(class, &t.attr.identifier, unnumbered);
                 if self.output != Output::Latex {
                     if let Some(n) = number {
+                        self.mark(&mut t.attr, class);
                         self.label(&mut t.caption, class, &n);
                     }
                     return None;
@@ -122,14 +144,20 @@ impl Filter for Numberer {
             Inline::Math(m) if m.math_type == MathType::DisplayMath => {
                 if m.text.contains("\\label") {
                     let math = m.text.to_string();
-                    return self.labelled(&math).map(|x| vec![x]);
+                    let equation = self.labelled(&math, false)?;
+                    ctx.skip_children();
+                    return Some(vec![equation]);
                 }
-                if self.output == Output::Latex {
+                if matches!(self.output, Output::Latex | Output::Page) {
                     m.text = unnumbered_display(&m.text)?.into();
                 }
                 None
             }
             Inline::RawInline(r) => {
+                if let Some(equation) = self.raw_equation(&r.format, &r.text) {
+                    ctx.skip_children();
+                    return Some(vec![equation]);
+                }
                 self.raw_labels(&r.format, &r.text);
                 None
             }
@@ -144,6 +172,17 @@ impl Numberer {
         if let Some(theorems) = &mut self.theorems
             && theorems.has(d)
         {
+            if self.output == Output::Page
+                && let Some((counter, levels)) = theorems.counter(d)
+            {
+                let ((_, name, _), _) = theorems.block(d, latex, ctx)?;
+                d.attr.set("data-xref", counter);
+                d.attr.set("data-xref-name", name);
+                if !levels.is_empty() {
+                    d.attr.set("data-xref-in", levels);
+                }
+                return None;
+            }
             let ((id, name, number), block) = theorems.block(d, latex, ctx)?;
             match number {
                 Some(n) => self.index.insert(
@@ -208,6 +247,46 @@ impl Numberer {
         Some(number)
     }
 
+    /// For a page that counts, what it counts.
+    fn mark(&self, attr: &mut Attr, class: &str) {
+        let Some(kinds) = self.kinds.as_ref().filter(|_| self.output == Output::Page) else {
+            return;
+        };
+        attr.set("data-xref", class);
+        attr.set("data-xref-name", kinds.names(class).1);
+        let levels = kinds.levels(class);
+        if !levels.is_empty() {
+            attr.set("data-xref-in", levels);
+        }
+    }
+
+    /// For a page that counts, an equation in LaTeX, and an element for each
+    /// of its ids.
+    fn page_equation(&self, mut attr: Attr, label: &str, ids: &[String], math: String) -> Inline {
+        let mut inner = display(math);
+        for id in ids.iter().filter(|id| *id != attr.identifier.as_str()) {
+            let mut attr = Attr::new(id, &[], &[]);
+            self.mark(&mut attr, "equation");
+            if id != label && !label.is_empty() {
+                attr.set("data-xref-label", label);
+            }
+            inner = Span {
+                attr,
+                content: vec![inner],
+            }
+            .into();
+        }
+        if attr.identifier.is_empty() && !ids.is_empty() {
+            return inner;
+        }
+        self.mark(&mut attr, "equation");
+        Span {
+            attr,
+            content: vec![inner],
+        }
+        .into()
+    }
+
     /// `Figure 1: ` before a caption.
     fn label(&self, caption: &mut Caption, class: &str, number: &str) {
         let name = self.kinds.as_ref().map_or("", |k| k.names(class).0);
@@ -215,7 +294,10 @@ impl Numberer {
         if !label.is_empty() {
             label.push("\u{a0}".into());
         }
-        label.push(format!("{number}:").into());
+        match self.output {
+            Output::Page => label.extend([crate::page::number(), ":".into()]),
+            _ => label.push(format!("{number}:").into()),
+        }
         lead(caption, label);
     }
 
@@ -252,6 +334,10 @@ impl Numberer {
         } else {
             self.number(class, &figure.attr.identifier, unnumbered)
         };
+
+        if number.is_some() {
+            self.mark(&mut figure.attr, class);
+        }
 
         // what is in it, its images as subfigures
         let nested = figure.content.iter().any(|b| matches!(b, Block::Figure(_)));
@@ -320,6 +406,11 @@ impl Numberer {
         let Some(kinds) = &self.kinds else { return };
         let name = kinds.names("figure").1.to_string();
         let id = figure.attr.identifier.to_string();
+        if number.is_some() && self.output == Output::Page {
+            figure.attr.set("data-xref", "figure");
+            figure.attr.set("data-xref-name", name.as_str());
+            figure.attr.set("data-xref-sub", letter);
+        }
         match number {
             Some(n) => self.index.insert(
                 &id,
@@ -442,7 +533,7 @@ impl Numberer {
                 }
                 vec![Block::Para(xs)]
             }
-            Output::Html if count > 1 || row.iter().any(|p| p.numbered) => {
+            Output::Html | Output::Page if count > 1 || row.iter().any(|p| p.numbered) => {
                 self.styled = true;
                 let figures = row
                     .into_iter()
@@ -497,6 +588,23 @@ impl Numberer {
         }
     }
 
+    /// An equation written as raw TeX, `\begin{align}...`, as the display it
+    /// is: LaTeX counts it, so every other format does, with a label or not.
+    fn raw_equation(&mut self, format: &str, text: &str) -> Option<Inline> {
+        self.kinds.as_ref()?;
+        if !self.in_body
+            || self.output == Output::Latex
+            || !matches!(format, "tex" | "latex")
+            || environment(text)?.0.ends_with('*')
+        {
+            return None;
+        }
+        if take_labels(text).1.is_empty() && self.output == Output::Page {
+            return Some(self.page_equation(Attr::default(), "", &[], text.trim().into()));
+        }
+        self.labelled(text, true)
+    }
+
     /// Labels in LaTeX of the document's own, which only LaTeX has: what
     /// they are of is by how they start.
     fn raw_labels(&mut self, format: &str, text: &str) {
@@ -528,9 +636,12 @@ impl Numberer {
 
     /// A display with `\label`s in it, which are ids: numbered as LaTeX does
     /// it, each row of an `align`, anything else once.
-    fn labelled(&mut self, math: &str) -> Option<Inline> {
+    fn labelled(&mut self, math: &str, raw: bool) -> Option<Inline> {
         let labels = take_labels(math).1;
-        let first = labels.first()?.clone();
+        if labels.is_empty() && !raw {
+            return None;
+        }
+        let first = labels.first().cloned().unwrap_or_default();
         let (name, inner) = match environment(math) {
             Some((name, _)) if name.ends_with('*') => return None,
             Some((name, inner)) if !matches!(name, "equation" | "multline") => (name, inner),
@@ -572,9 +683,18 @@ impl Numberer {
             }
             out.push(format!("{}\\qquad({text})", without.trim_end()));
         }
-        if latex {
+        if latex || self.output == Output::Page {
             let rows = rows.join("\\\\");
-            return Some(display(format!("\\begin{{{name}}}{rows}\\end{{{name}}}")));
+            let math = format!("\\begin{{{name}}}{rows}\\end{{{name}}}");
+            return Some(match latex {
+                true => display(math),
+                false => {
+                    // (the rows with a number)
+                    let mut ids = labels;
+                    ids.retain(|id| !self.index.unnumbered.contains_key(id));
+                    self.page_equation(Attr::default(), "", &ids, math)
+                }
+            });
         }
         let rows = out.join(" \\\\");
         let math = one_number(&format!("\\begin{{{name}}}{rows}\\end{{{name}}}"));
@@ -641,6 +761,13 @@ impl Numberer {
             self.index.insert(id, entry);
         }
         Some(match self.output {
+            Output::Page => {
+                let math = format!(
+                    "\\begin{{equation}}\\label{{{id}}}\n{}\n\\end{{equation}}",
+                    one_number(&math).trim()
+                );
+                self.page_equation(attr, &id, &ids, math)
+            }
             Output::Latex => {
                 let math = one_number(&math);
                 Inline::raw(

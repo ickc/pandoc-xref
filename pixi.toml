@@ -22,7 +22,7 @@ poppler = "*"
 pdf = ["pdf"]
 
 [tasks]
-build = "cargo build"
+build = "cargo build --bins --examples"
 test-rust = "cargo test"
 test-cases = { cmd = "python tests/cases.py", depends-on = ["build"] }
 test-formats = { cmd = "python tests/formats.py", depends-on = ["build"] }

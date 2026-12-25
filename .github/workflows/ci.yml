@@ -26,7 +26,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
-      - run: cargo build --locked
+      - run: cargo build --locked --bins --examples
       - run: pixi run python tests/cases.py
       # the oldest Rust Cargo.toml's rust-version claims
       - name: Build on Rust 1.97

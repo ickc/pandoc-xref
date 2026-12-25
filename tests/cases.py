@@ -1,5 +1,6 @@
 """The cases: each document of tests/cases through the filter, to each format,
-against what is kept beside it; and tests/port's through the porter.
+against what is kept beside it; tests/port's through the porter; and
+tests/page's as a page that counts for itself is given them.
 
     python3 tests/cases.py             # compare
     python3 tests/cases.py --update    # keep what comes out now; read the diff
@@ -52,6 +53,8 @@ def main():
     for source in sorted((HERE / "port").glob("*.md")):
         if not source.name.endswith(".out.md"):
             jobs.append((source, "markdown", args.bin / f"pandoc-xref-port{exe}", source.with_suffix(".out.md")))
+    for source in sorted((HERE / "page").glob("*.md")):
+        jobs.append((source, "html", args.bin / f"examples/page{exe}", source.with_suffix(".html")))
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         got = list(pool.map(lambda j: run(*j[:3]), jobs))
     bad = 0

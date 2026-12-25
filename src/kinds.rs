@@ -206,6 +206,20 @@ impl Kinds {
         &self.kinds[class].reference
     }
 
+    /// The heading levels that come before a kind's number, for a page that
+    /// counts (page.rs).
+    pub fn levels(&self, class: &str) -> String {
+        let to = |level: usize| {
+            let levels: Vec<String> = (1..=level).map(|l| l.to_string()).collect();
+            levels.join(" ")
+        };
+        match (&self.kinds[class].within, self.chapters) {
+            (Within::Unit(_, level), _) => to(*level),
+            (Within::Class, Some(level)) => to(level) + "?",
+            _ => String::new(),
+        }
+    }
+
     pub fn use_kind(&mut self, class: &str) {
         if !self.used.contains(class) {
             self.used.insert(class.into());
