@@ -151,6 +151,31 @@ its place: do not run both. A document that has that map and no `xref:` gets
 theorems and nothing else, so the filter can replace `amsthm.lua` in a
 project as it is. `xref: true` adds the rest.
 
+## As wasm
+
+`cargo build --release --target wasm32-wasip1 --bin pandoc-xref` makes the
+filter as a WASI program, for a host that runs filters in a sandbox. A
+package installs it where pandoc looks for filters by name, with what a live
+preview needs beside it:
+
+```
+share/pandoc/filters/pandoc-xref.wasm
+share/pandoc/filters/pandoc-xref.preview/xref.js
+share/pandoc/filters/pandoc-xref.preview/xref.css
+```
+
+[para](https://github.com/ickc/parasite) finds it there as
+`{ wasm = "pandoc-xref" }`.
+
+## In a live preview
+
+An editor that made every number again at each key would send and draw most
+of the document again for a figure added at the top. `pandoc_xref::Page`, in
+the library, writes each block with no number in it, and the page counts:
+[preview/xref.js](preview/xref.js) with [preview/xref.css](preview/xref.css),
+which need nothing else and no build step. The three are of one version.
+[Panda](https://github.com/ickc/panda-editor) does so.
+
 ## Porting from pandoc-crossref
 
 ```sh

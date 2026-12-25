@@ -28,6 +28,12 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --locked --bins --examples
       - run: pixi run python tests/cases.py
+      - run: node --test tests/preview.test.mjs
+      - name: Build as wasm
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          rustup target add wasm32-wasip1
+          cargo build --locked --release --target wasm32-wasip1 --bin pandoc-xref
       # the oldest Rust Cargo.toml's rust-version claims
       - name: Build on Rust 1.97
         if: matrix.os == 'ubuntu-latest'
