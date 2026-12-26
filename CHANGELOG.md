@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-26)
 
 - A reference to a heading with no number gives its title: `\nameref` in
   LaTeX, a link with the title in it elsewhere.
