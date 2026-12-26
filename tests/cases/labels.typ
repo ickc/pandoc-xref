@@ -17,5 +17,7 @@ $ n o & = n u m b e r $<eq:star>
 ​$ j #h(2em)\(7\) $<eq:gather>
 
 Equation~\(#link(<eq:one>)[1]), Equation~\(#link(<eq:two>)[2]), Equation~\(#link(<eq:first>)[3]), (Equation~\(#link(<eq:first>)[A])), (#link(<eq:first>)[5]), Equation~\(#link(<eq:out>)[6]), Equation~\(#link(<eq:out>)[6]), #cite(<eq:star>, form: "prose"), Equation~\(#link(<eq:gather>)[7]), #cite(<fig:raw>, form: "prose"), (#link(<eq:first>)[5]).
+
+In a formula: $x =^(upright("(1)")) y$, \$\\text{5} \\\\ \\eqref{eq:nowhere} \\é\$.
 %% [pandoc-xref] warning: @eq:star: nothing numbered in this document has this id
 %% [pandoc-xref] warning: @fig:raw: nothing numbered in this document has this id

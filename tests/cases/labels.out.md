@@ -18,5 +18,7 @@ $$\begin{align*} no &= number \label{eq:star} \end{align*}$$
 \begin{figure} \label{fig:raw} \end{figure}
 
 Equation ([1](#eq:one)), Equation ([2](#eq:two)), Equation ([3](#eq:first)), (Equation ([A](#eq:first))), ([5](#eq:first)), Equation ([6](#eq:out)), Equation ([6](#eq:out)), @eq:star, Equation ([7](#eq:gather)), @fig:raw, ([5](#eq:first)).
+
+In a formula: $x \overset{\text{(1)}}{=} y$, $\text{5} \\ \eqref{eq:nowhere} \é$.
 %% [pandoc-xref] warning: @eq:star: nothing numbered in this document has this id
 %% [pandoc-xref] warning: @fig:raw: nothing numbered in this document has this id

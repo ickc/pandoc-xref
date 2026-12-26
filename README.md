@@ -137,7 +137,7 @@ A reference is a citation of an id:
 | `[@fig:a; @eq:b]` | (Figure 1; Equation (2)) |
 | `Figures [-@fig:a; -@fig:b]` | Figures 1, 2 |
 | `@thm:a` | Theorem 1 |
-| `\ref{fig:a}`, `\eqref{eq:b}` | 1, (2) |
+| `\ref{fig:a}`, `\eqref{eq:b}`, in a formula too | 1, (2) |
 | `\nameref{sec:a}` | the title of the section |
 | `@sec:b`, a heading that is `.unnumbered` | its title |
 

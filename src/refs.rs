@@ -310,6 +310,42 @@ impl Refs {
         Some(out)
     }
 
+    /// TeX math with its `\ref` and `\eqref` to numbered things made their
+    /// numbers: the labels are not in the output, so nothing else would find
+    /// them. None if there is none.
+    fn math(&self, tex: &str) -> Option<String> {
+        let mut out = String::new();
+        let mut rest = tex;
+        let mut found = false;
+        while let Some(at) = rest.find('\\') {
+            let (before, from) = rest.split_at(at);
+            out.push_str(before);
+            let end = from.find('}').map_or(from.len(), |e| e + 1);
+            let entry = match raw_ref(&from[..end]) {
+                Some((kind @ ("ref" | "eqref"), id)) => {
+                    self.index.entries.get(id).map(|e| (kind == "eqref", e))
+                }
+                _ => None,
+            };
+            let Some((parentheses, entry)) = entry else {
+                // (the command's name, or a character that is escaped)
+                let next = from[1..].chars().next().map_or(1, |c| 1 + c.len_utf8());
+                out.push_str(&from[..next]);
+                rest = &from[next..];
+                continue;
+            };
+            found = true;
+            let number = stringify(&entry.number);
+            out.push_str(&match parentheses {
+                true => format!("\\text{{({number})}}"),
+                false => format!("\\text{{{number}}}"),
+            });
+            rest = &from[end..];
+        }
+        out.push_str(rest);
+        found.then_some(out)
+    }
+
     fn warn_once(&mut self, id: &str, message: String) {
         if self.warned.insert(id.into()) {
             warn(message);
@@ -412,6 +448,14 @@ impl Filter for Refs {
             let done = ctx.apply(&mut image.content, self);
             self.latex = true;
             return done.and(None);
+        }
+        if let Inline::Math(math) = x {
+            if !self.latex
+                && let Some(tex) = self.math(&math.text)
+            {
+                math.text = tex.into();
+            }
+            return None;
         }
         if !matches!(x, Inline::Cite(_) | Inline::RawInline(_)) {
             return None;
