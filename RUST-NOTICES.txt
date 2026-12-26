@@ -312,7 +312,7 @@ BSD 3-Clause "New" or "Revised" License
 ------------------------------------------------------------------------
 
 Used by:
-- pandoc-xref 0.1.0 (https://github.com/ickc/pandoc-xref)
+- pandoc-xref 0.1.1 (https://github.com/ickc/pandoc-xref)
 
 BSD 3-Clause License
 
