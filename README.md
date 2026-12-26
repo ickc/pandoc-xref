@@ -270,27 +270,15 @@ run both.
 
 `cargo build --release --target wasm32-wasip1 --bin pandoc-xref` makes the
 filter as a WASI program, for a host that runs filters in a sandbox. A
-package installs it where pandoc looks for filters by name, with what a live
-preview needs beside it:
+package installs it where pandoc looks for filters by name:
 
 ```
 share/pandoc/filters/pandoc-xref.wasm
-share/pandoc/filters/pandoc-xref.preview/xref.js
-share/pandoc/filters/pandoc-xref.preview/xref.css
 ```
 
 [para](https://github.com/ickc/parasite) finds it there as
-`{ wasm = "pandoc-xref" }`.
-
-## In a live preview
-
-An editor that made every number again at each key would send and draw most
-of the document again for a figure added at the top. `pandoc_xref::Page`, in
-the library, writes each block with no number in it, and the page counts:
-[preview/xref.js](https://github.com/ickc/pandoc-xref/blob/main/preview/xref.js)
-with [preview/xref.css](https://github.com/ickc/pandoc-xref/blob/main/preview/xref.css),
-which need nothing else and no build step. The three are of one version.
-[Panda](https://github.com/ickc/panda-editor) does so.
+`{ wasm = "pandoc-xref" }`. [Panda](https://github.com/ickc/panda-editor) runs
+it for its live preview, at every key, as it would any filter.
 
 ## Porting from pandoc-crossref
 
@@ -345,7 +333,7 @@ pixi run test
 
 runs `cargo test` and the scripts of `tests/`: `cases.py` compares with the
 output kept beside each document in `tests/cases` and `tests/port` (after a
-change, `--update`, and read the diff), and in `tests/page` for `Page`;
+change, `--update`, and read the diff);
 `guide.py` checks what the guide for LaTeX users says;
 `formats.py` makes PDFs with LaTeX and Typst, HTML, Word, OpenDocument, EPUB
 and plain text of one document, and checks that all say the same; `amsthm.py`
@@ -363,9 +351,6 @@ pixi run docs           # into docs/output
 
 The filter is also a Rust library, on
 [panir](https://github.com/ickc/panir)'s types: `pandoc_xref::xref(&mut doc,
-&conversion)`. For a live preview, `pandoc_xref::Page` writes a document block by
-block with a place where each number goes, for the page to count: a block then
-never changes because of another. Its documentation says what the page is
-given.
+&conversion)`.
 
 BSD-3-Clause.

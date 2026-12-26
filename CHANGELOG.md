@@ -4,6 +4,9 @@
 
 - `\ref{id}` and `\eqref{id}` inside a formula are the number, in every format:
   outside LaTeX they stayed as they were, to a label that is not there.
+- Taken out: `Page`, `preview/xref.js` and `preview/xref.css`, and
+  `pandoc-xref.preview/` in the package. An editor's live preview runs the
+  filter itself, as Panda does now.
 
 ## 0.2.0 (2026-12-26)
 
