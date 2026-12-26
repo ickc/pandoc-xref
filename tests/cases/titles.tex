@@ -12,6 +12,9 @@
 \section*{\texorpdfstring{Before \nameref{sec:after}}{Before }}\label{sec:before}
 \addcontentsline{toc}{section}{Before \nameref{sec:after}}
 
+\section*{\texorpdfstring{Itself: \nameref{sec:self}}{Itself: }}\label{sec:self}
+\addcontentsline{toc}{section}{Itself: \nameref{sec:self}}
+
 \begin{figure}
 \centering
 \pandocbounded{\includegraphics[keepaspectratio,alt={Its caption. Two sentences.}]{a.png}}
@@ -92,6 +95,8 @@ So.
   \nameref{sec:see}
 \item
   \nameref{sec:after} and \nameref{sec:before}
+\item
+  \nameref{sec:self}
 \item
   \nameref{sec:thanks} and Section~\ref{sec:one}
 \item

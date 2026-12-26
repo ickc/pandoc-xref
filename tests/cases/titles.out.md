@@ -8,6 +8,8 @@
 
 # Before [After Before \@sec:after](#sec:after) {#sec:before .unnumbered}
 
+# Itself: [Itself: Itself: \@sec:self](#sec:self) {#sec:self .unnumbered}
+
 ![[Figure 1:]{.xref-label} Its *caption*. Two sentences.](a.png){#fig:a alt="Its caption. Two sentences."}
 
 ![Not counted](a.png){#fig:none}
@@ -53,6 +55,7 @@ Do it.
 - [Thanks to *all*, and $x$](#sec:thanks), ([Thanks to *all*, and $x$](#sec:thanks)), [Thanks to *all*, and $x$](#sec:thanks), (see [Thanks to *all*, and $x$](#sec:thanks), end)
 - [See a link, [a span]{.c}, fig. 1 and Thanks to *all*, and $x$](#sec:see)
 - [After Before \@sec:after](#sec:after) and [Before After \@sec:before](#sec:before)
+- [Itself: Itself: \@sec:self](#sec:self)
 - [Thanks to *all*, and $x$](#sec:thanks) and Section [1](#sec:one)
 - `\ref{sec:thanks}`{=tex}
 - [Thanks to *all*, and $x$](#sec:thanks), [Numbered, with a stop](#sec:one)
@@ -64,8 +67,6 @@ Do it.
 ![[Figure 3:]{.xref-label} In a description: [Thanks to *all*, and $x$](#sec:thanks), [Its *caption*. Two sentences](#fig:a)](a.png){alt="In a description: Thanks to all, and x, Its caption. Two sentences"}
 
 [^1]: A note.
-%% [pandoc-xref] warning: a reference to sec:before, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
-%% [pandoc-xref] warning: a reference to sec:after, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a reference to sec:thanks, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a \nameref to eq:a, which has no title that the filter knows; other output than LaTeX leaves it out
 %% [pandoc-xref] warning: a \nameref to thm:none, which has no title that the filter knows; other output than LaTeX leaves it out

@@ -8,6 +8,8 @@
 <sec:after>
 #heading(level: 1, numbering: none)[Before #link(<sec:after>)[After Before \@sec:after]]
 <sec:before>
+#heading(level: 1, numbering: none)[Itself: #link(<sec:self>)[Itself: Itself: \@sec:self]]
+<sec:self>
 #figure(image("a.png", alt: "Its caption. Two sentences."),
   caption: [
     Figure~1: Its #emph[caption]. Two sentences.
@@ -87,6 +89,7 @@
 - #link(<sec:thanks>)[Thanks to #emph[all], and $x$], (#link(<sec:thanks>)[Thanks to #emph[all], and $x$]), #link(<sec:thanks>)[Thanks to #emph[all], and $x$], (see #link(<sec:thanks>)[Thanks to #emph[all], and $x$], end)
 - #link(<sec:see>)[See a link, a span, fig.~1 and Thanks to #emph[all], and $x$]
 - #link(<sec:after>)[After Before \@sec:after] and #link(<sec:before>)[Before After \@sec:before]
+- #link(<sec:self>)[Itself: Itself: \@sec:self]
 - #link(<sec:thanks>)[Thanks to #emph[all], and $x$] and Section~#link(<sec:one>)[1]
 -
 - #link(<sec:thanks>)[Thanks to #emph[all], and $x$], #link(<sec:one>)[Numbered, with a stop]
@@ -100,8 +103,6 @@
     Figure~3: In a description: #link(<sec:thanks>)[Thanks to #emph[all], and $x$], #link(<fig:a>)[Its #emph[caption]. Two sentences]
   ]
 )
-%% [pandoc-xref] warning: a reference to sec:before, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
-%% [pandoc-xref] warning: a reference to sec:after, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a reference to sec:thanks, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a \nameref to eq:a, which has no title that the filter knows; other output than LaTeX leaves it out
 %% [pandoc-xref] warning: a \nameref to thm:none, which has no title that the filter knows; other output than LaTeX leaves it out

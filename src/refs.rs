@@ -84,8 +84,8 @@ pub(crate) fn uncapitalised(id: &str) -> Option<String> {
 }
 
 /// Leaves of a title, its references replaced, what can be in a link in
-/// another place: no notes, no links, no ids. A reference still there is to
-/// the title itself, through another, and becomes its text.
+/// another place: no notes, no links, no ids. A reference still there is one
+/// too deep (`Refs::title`), and becomes its text.
 struct Bare<'a>(&'a Index);
 
 impl Filter for Bare<'_> {
@@ -125,6 +125,8 @@ pub(crate) struct Refs {
     pub all_kinds: bool,
     /// For a page that counts: places, and any id may be there.
     pub page: bool,
+    /// How many titles we are in, each in the one before.
+    within: usize,
     /// The ids warned about.
     warned: BTreeSet<String>,
     /// What comes before the colon of the known ids (`fig`).
@@ -151,6 +153,7 @@ impl Refs {
             beamer: false,
             all_kinds,
             page: false,
+            within: 0,
             warned: BTreeSet::new(),
             prefixes,
         }
@@ -180,16 +183,21 @@ impl Refs {
     /// The title, a link to the thing; in LaTeX `\nameref`. None if it has
     /// none.
     fn title(&mut self, id: &str, ctx: &mut Ctx) -> Option<Vec<Inline>> {
-        // (out of the index meanwhile, for two that refer to each other)
-        let (key, kept) = self.index.titles.remove_entry(id)?;
+        let title = self.index.titles.get(id)?;
         if self.latex && !self.beamer {
-            self.index.titles.insert(key, kept);
             return Some(vec![Inline::raw("latex", format!("\\nameref{{{id}}}"))]);
         }
-        let mut title = kept.clone();
-        ctx.apply(&mut title, self)?;
+        // (a title in a title, and no deeper: each could have the one before
+        // it twice, or itself)
+        if self.within == 2 {
+            return None;
+        }
+        let mut title = title.clone();
+        self.within += 1;
+        let done = ctx.apply(&mut title, self);
+        self.within -= 1;
+        done?;
         ctx.apply(&mut title, &mut Bare(&self.index))?;
-        self.index.titles.insert(key, kept);
         // (as \nameref does)
         if let Some(Inline::Str(last)) = title.last_mut()
             && let Some(rest) = last.strip_suffix('.')

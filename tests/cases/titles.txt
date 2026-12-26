@@ -8,6 +8,8 @@ After Before After @sec:before
 
 Before After Before @sec:after
 
+Itself: Itself: Itself: @sec:self
+
 [Figure 1: Its caption. Two sentences.]
 
 [Not counted]
@@ -41,6 +43,7 @@ Of it. So. □
 - Thanks to all, and x, (Thanks to all, and x), Thanks to all, and x, (see Thanks to all, and x, end)
 - See a link, a span, fig. 1 and Thanks to all, and x
 - After Before @sec:after and Before After @sec:before
+- Itself: Itself: @sec:self
 - Thanks to all, and x and Section 1
 - 
 - Thanks to all, and x, Numbered, with a stop
@@ -52,8 +55,6 @@ Of it. So. □
 [Figure 3: In a description: Thanks to all, and x, Its caption. Two sentences]
 
 [1] A note.
-%% [pandoc-xref] warning: a reference to sec:before, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
-%% [pandoc-xref] warning: a reference to sec:after, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a reference to sec:thanks, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a \nameref to eq:a, which has no title that the filter knows; other output than LaTeX leaves it out
 %% [pandoc-xref] warning: a \nameref to thm:none, which has no title that the filter knows; other output than LaTeX leaves it out

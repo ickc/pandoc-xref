@@ -17,6 +17,8 @@ amsthm:
 
 # Before @sec:after {#sec:before .unnumbered}
 
+# Itself: @sec:self {#sec:self .unnumbered}
+
 ![Its *caption*. Two sentences.](a.png){#fig:a}
 
 ![Not counted](a.png){#fig:none .unnumbered}
@@ -61,6 +63,7 @@ No note.
 - @sec:thanks, [@sec:thanks], [-@sec:thanks], [see @sec:thanks, end]
 - @sec:see
 - @sec:after and @sec:before
+- @sec:self
 - @Sec:thanks and @Sec:one
 - \ref{sec:thanks}
 - \nameref{sec:thanks}, \nameref{sec:one}

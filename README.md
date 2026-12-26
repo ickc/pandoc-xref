@@ -235,7 +235,8 @@ one, format it before and after, and the difference is the porting.
 - A title in LaTeX is what LaTeX's `\nameref` prints: of an `.unnumbered`
   heading with a footnote, the footnote again; of a heading with emphasis
   or a formula in it, the full stop at its end; and not the words that have an
-  id of their own. (In beamer, where `\nameref`
+  id of their own. A TeX of 2022 or before, as tectonic has, also leaves the
+  full stop of a caption. (In beamer, where `\nameref`
   does not work, the filter writes the title.) Two headings with no number
   that refer to each other have no end in LaTeX.
 - An id given twice: a reference goes to the first, in LaTeX to the last.

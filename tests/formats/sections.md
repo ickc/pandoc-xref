@@ -67,7 +67,7 @@ Ref @eq:k and [@eq:o] end.
 
 ![Panel below](c.png){#fig:below width=30%}
 
-Cap of three panels.
+Cap of three panels
 :::
 
 | a | b |
@@ -107,13 +107,13 @@ Cap: a theorem, with [$$c = d$$]{#eq:c}.
 sorted(x)
 ~~~
 
-Cap of a listing.
+Cap of a listing
 :::
 
 ::: {#alg:a .algorithm}
 Do it.
 
-Cap of an algorithm.
+Cap of an algorithm
 :::
 
 [$$\begin{align} e &= f \\ g &= h \end{align}$$]{#eq:rows}

@@ -148,19 +148,22 @@ const isElement = (n) => n.nodeType === 1;
  * reference in it only what is shown (`Bare` in refs.rs).
  *
  * @param {Element} from
+ * @param {boolean} within Whether it is for a title: a reference in it that
+ *   gives a title is then as it was written, or they would grow.
  * @returns {Node[]} */
-function copied(from) {
+function copied(from, within) {
   return Array.from(from.childNodes).flatMap((n) => {
     if (!isElement(n)) return [n.cloneNode()];
     if (n.matches(".footnote-ref")) return [];
     if (n.matches(".xref-cite")) {
-      const shown = n.querySelector(n.classList.contains("xref-found") ? ".xref-is" : ".xref-as");
-      return shown === null ? [] : copied(shown);
+      const as = !n.classList.contains("xref-found") || (within && n.classList.contains("xref-titled"));
+      const shown = n.querySelector(as ? ".xref-as" : ".xref-is");
+      return shown === null ? [] : copied(shown, within);
     }
-    if (n.matches(".xref-to, a, details, summary")) return copied(n);
+    if (n.matches(".xref-to, a, details, summary")) return copied(n, within);
     // (a formula is whole, as it was typeset)
     const copy = /** @type {Element} */ (n.cloneNode(n.matches(".math")));
-    if (copy.childNodes.length === 0) copy.append(...copied(n));
+    if (copy.childNodes.length === 0) copy.append(...copied(n, within));
     copy.removeAttribute("id");
     return [copy];
   });
@@ -169,10 +172,11 @@ function copied(from) {
 /** Writes a title in a link, if it is not there.
  *
  * @param {Element} link
- * @param {Element} title */
-function setTitle(link, title) {
+ * @param {Element} title
+ * @param {boolean} within */
+function setTitle(link, title, within) {
   const box = title.ownerDocument.createElement("span");
-  box.append(...copied(title));
+  box.append(...copied(title, within));
   // (as \nameref does)
   const last = box.lastChild;
   if (last?.nodeType === 3) last.textContent = (last.textContent ?? "").replace(/\.$/, "");
@@ -261,7 +265,9 @@ export class CrossReferences {
       entries.set(e.id, entry);
     }
     this.#formulas = false;
-    for (const cite of [...inTitles, ...cites]) this.#write(cite, entries);
+    // (twice, for one in a title that is further down)
+    for (const cite of [...inTitles, ...inTitles]) this.#write(cite, entries, true);
+    for (const cite of cites) this.#write(cite, entries, false);
     return true;
   }
 
@@ -269,8 +275,9 @@ export class CrossReferences {
    * it was written otherwise (xref.css).
    *
    * @param {HTMLElement} cite
-   * @param {ReadonlyMap<string, Entry>} entries */
-  #write(cite, entries) {
+   * @param {ReadonlyMap<string, Entry>} entries
+   * @param {boolean} within Whether it is in a title. */
+  #write(cite, entries, within) {
     /** @type {HTMLElement[]} */
     const places = Array.from(cite.querySelectorAll(".xref-to"));
     const found = places.map((p) => {
@@ -285,6 +292,8 @@ export class CrossReferences {
     });
     if (cite.classList.contains("xref-found") !== known) cite.classList.toggle("xref-found", known);
     if (!known) return;
+    const titled = found.some((e, i) => places[i]?.dataset.xrefBare === "nameref" || e?.number === null);
+    if (cite.classList.contains("xref-titled") !== titled) cite.classList.toggle("xref-titled", titled);
     places.forEach((place, i) => {
       const entry = found[i];
       if (entry === undefined) return;
@@ -313,7 +322,7 @@ export class CrossReferences {
       setText(place.firstChild, before);
       const text = link.querySelector("summary") ?? link;
       if (titled && entry.title !== undefined) {
-        setTitle(text, entry.title);
+        setTitle(text, entry.title, within);
         this.#formulas ||= text.querySelector(".math") !== null;
       } else setText(text, number ?? "");
       setText(place.lastChild, parentheses ? ")" : "");
