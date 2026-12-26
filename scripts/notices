@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# RUST-NOTICES.txt: the licences of the Rust crates linked into the programs,
+# which go with every binary. It is committed, so that a build needs no
+# cargo-about; run this after changing Cargo.lock.
+#
+#   scripts/notices           write it
+#   scripts/notices --check   fail if it is not what would be written (CI)
+#
+# Needs cargo-about (CI's pin: 0.8.4).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp "${TMPDIR:-/tmp}/notices.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+cargo fetch --locked
+cargo about generate --locked --offline --fail -o "$tmp" about.hbs
+if [[ ${1:-} == --check ]]; then
+    cmp "$tmp" RUST-NOTICES.txt || { echo "run scripts/notices" >&2; exit 1; }
+else
+    cat "$tmp" > RUST-NOTICES.txt
+fi

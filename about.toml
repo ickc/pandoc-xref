@@ -1,0 +1,18 @@
+# cargo-about's configuration (scripts/notices). The licences of the crates
+# linked into the programs, each listed: a new one fails until it is read and
+# added here.
+accepted = ["Apache-2.0", "BSD-3-Clause", "MIT", "Unicode-3.0"]
+
+# The platforms of the releases.
+targets = [
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "wasm32-wasip1",
+]
+
+ignore-dev-dependencies = true
+ignore-build-dependencies = true
