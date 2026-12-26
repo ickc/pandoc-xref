@@ -1,7 +1,5 @@
 ---
 title: Figures
-xref:
-  figure: {reference: figure}
 ---
 
 An image alone in a paragraph is a figure, and its text is the caption. The id
@@ -30,4 +28,4 @@ paragraph. The images in it are subfigures, and a paragraph of images is a row:
 The points, and the curve through them.
 :::
 
-@Fig:both is the whole, and @fig:points a part of it.
+@fig:both is the whole, and @fig:points a part of it.

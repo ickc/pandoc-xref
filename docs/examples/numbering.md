@@ -4,9 +4,6 @@ xref:
   within: section
   table:
     within: none
-    reference: table
-  figure: {reference: figure}
-  equation: {reference: equation}
 ---
 
 A `within` for every kind, and one for tables alone, are in the metadata of this

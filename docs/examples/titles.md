@@ -1,8 +1,5 @@
 ---
 title: Titles
-xref:
-  figure: {reference: figure}
-  section: {reference: section}
 ---
 
 # Acknowledgements {#sec:thanks .unnumbered}

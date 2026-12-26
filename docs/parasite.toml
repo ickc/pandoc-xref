@@ -61,6 +61,7 @@ text = "Examples"
 menu = [
     { href = "examples.md", text = "Overview" },
     { href = "examples/figures.md", text = "Figures" },
+    { href = "examples/lower-case.md", text = "References in lower case" },
     { href = "examples/tables-listings.md", text = "Tables, listings and others" },
     { href = "examples/equations.md", text = "Equations" },
     { href = "examples/references.md", text = "References" },
