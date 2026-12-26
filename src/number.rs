@@ -52,6 +52,14 @@ pub(crate) struct Numberer {
     pub styled: bool,
 }
 
+/// A notebook's output in all its forms (`--ipynb-output=all`): one thing
+/// written several ways, of which whoever asked for them all takes one.
+fn is_choice(d: &Div) -> bool {
+    d.content.len() > 1
+        && d.attr.has_class("output")
+        && (d.attr.has_class("execute_result") || d.attr.has_class("display_data"))
+}
+
 impl Filter for Numberer {
     fn order(&self) -> Order {
         Order::Topdown
@@ -93,6 +101,10 @@ impl Filter for Numberer {
                         },
                     );
                 }
+                None
+            }
+            Block::Div(d) if is_choice(d) => {
+                ctx.skip_children();
                 None
             }
             Block::Div(d) => self.div(d, ctx),

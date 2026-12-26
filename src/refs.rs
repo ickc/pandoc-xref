@@ -28,7 +28,8 @@ pub(crate) struct Index {
     pub unnumbered: HashMap<String, String>,
     /// By id, the id of what it is part of, where only that is in the output.
     pub part_of: HashMap<String, String>,
-    warned: BTreeSet<String>,
+    /// The ids of more than one thing.
+    repeated: BTreeSet<String>,
 }
 
 impl Index {
@@ -37,11 +38,7 @@ impl Index {
             return;
         }
         if self.entries.contains_key(id) {
-            if self.warned.insert(id.into()) {
-                warn(format!(
-                    "{id} is the id of more than one thing; a reference to it gives the first, in LaTeX the last"
-                ));
-            }
+            self.repeated.insert(id.into());
             return;
         }
         self.entries.insert(id.into(), entry);
@@ -219,6 +216,12 @@ impl Refs {
         for id in &ids {
             if self.index.entries.contains_key(id) {
                 ours = true;
+                if self.index.repeated.contains(id) {
+                    self.warn_once(
+                        id,
+                        format!("{id} is the id of more than one thing; a reference to it gives the first, in LaTeX the last"),
+                    );
+                }
                 continue;
             }
             if self.index.unnumbered.contains_key(id) {
