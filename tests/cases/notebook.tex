@@ -1,0 +1,29 @@
+The one form that pandoc chose:
+
+\begin{align}
+a & = b \label{eq:chosen}
+\end{align}
+
+All of them, left as they are:
+
+\begin{align}
+c & = d \label{eq:kept}
+\end{align}
+
+\begin{verbatim}
+c = d
+\end{verbatim}
+
+The next is \eqref{eq:next}, after \eqref{eq:chosen}:
+
+\begin{equation}
+e = f \label{eq:next}
+\end{equation}
+
+\section{Part a}\label{part-a}
+
+\section{Part b}\label{part-b}
+
+\protect\phantomsection\label{part-a}
+
+\subsection{Part}\label{part-b}

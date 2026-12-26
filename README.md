@@ -32,7 +32,7 @@ will say so.
 With [pixi](https://pixi.sh), from pandoc-forge:
 
 ```sh
-pixi workspace channel add --prepend https://prefix.dev/pandoc-forge/dev
+pixi workspace channel add --prepend https://prefix.dev/pandoc-forge
 pixi add pandoc pandoc-xref
 ```
 
@@ -68,7 +68,8 @@ comes from what it is.
 `attributes` extension, in `commonmark_x`), `$$a = b$${#eq:a}` is the same
 as the span above. (But `commonmark_x` has no citations, and so no
 references.) An equation in raw TeX, `\begin{align}…\end{align}`, is counted
-as LaTeX counts it, and is in every format. `\tag{A}` in an equation is its
+as LaTeX counts it, and is in every format. (Not in a notebook's output that
+`--ipynb-output=all` keeps in several forms, which is left alone.) `\tag{A}` in an equation is its
 number. An `align` with an id has one number; to number its rows, give them
 labels, as in LaTeX:
 

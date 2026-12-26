@@ -1,0 +1,18 @@
+The one form that pandoc chose:
+
+$$\begin{aligned}
+a & = b\qquad(1)\end{aligned}$$
+
+All of them, left as they are:
+
+    c = d
+
+The next is (2), after (1):
+
+e = f  (2)
+
+Part a
+
+Part b
+
+Part
