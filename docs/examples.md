@@ -10,6 +10,7 @@ LaTeX.
 | Example | Shows |
 | ------- | ----- |
 | [Figures](examples/figures.md) | Figures, those with no number, subfigures |
+| [References in lower case](examples/lower-case.md) | "As figure 1 shows", in place of "as Figure 1 shows" |
 | [Tables, listings and others](examples/tables-listings.md) | Tables, listings, and a kind of your own |
 | [Equations](examples/equations.md) | Equations, rows of an `align`, `\tag` |
 | [References](examples/references.md) | Every way to write a reference, and what it gives |

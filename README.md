@@ -17,9 +17,7 @@ everything else that LaTeX puts a number on:
 By @eq:energy, the bands in @fig:fit are narrow.
 ```
 
-> By equation (1), the bands in figure 1 are narrow.
-
-That is with the [recommended settings](#recommended-settings).
+> By Equation (1), the bands in Figure 1 are narrow.
 
 The model is LaTeX's `\label` and `\ref`. In LaTeX the filter writes just
 those, and LaTeX does the numbering; in every other format (HTML, Word,
@@ -124,29 +122,28 @@ The two of them.
 :::
 ```
 
-`@fig:before` is then "figure 1a".
+`@fig:before` is then "Figure 1a".
 
 ## References
 
-A reference is a citation of an id. With the
-[recommended settings](#recommended-settings),
+A reference is a citation of an id:
 
 | Write | Get |
 |---|---|
-| `@fig:a` | figure 1 |
-| `@Fig:a`, at the start of a sentence | Figure 1 |
-| `[@fig:a]` | (figure 1) |
+| `@fig:a` | Figure 1 |
+| `[@fig:a]` | (Figure 1) |
 | `[-@fig:a]` | 1 |
-| `[see @fig:a, left]` | (see figure 1, left) |
-| `[@fig:a; @eq:b]` | (figure 1; equation (2)) |
-| `figures [-@fig:a; -@fig:b]` | figures 1, 2 |
+| `[see @fig:a, left]` | (see Figure 1, left) |
+| `[@fig:a; @eq:b]` | (Figure 1; Equation (2)) |
+| `Figures [-@fig:a; -@fig:b]` | Figures 1, 2 |
 | `@thm:a` | Theorem 1 |
 | `\ref{fig:a}`, `\eqref{eq:b}` | 1, (2) |
 | `\nameref{sec:a}` | the title of the section |
 | `@sec:b`, a heading that is `.unnumbered` | its title |
 
-Without any settings the names are those of the captions, "Figure 1" for
-`@fig:a` too. A theorem is called what it is declared as.
+The name is the one in the caption, and a theorem's is the one it is declared
+with. If you would rather have "figure 1" in the middle of a sentence, that is
+[a setting](#references-in-lower-case).
 
 **Titles.** `\nameref` gives, in every format, the title of a heading, the
 caption of a figure, table or listing (the short one, if there is one), or the
@@ -154,8 +151,9 @@ note of a theorem; without a full stop at the end, and without its notes. An
 equation has no title.
 
 **At the start of a sentence** `@Fig:a` is `@fig:a` with the first letter of
-the name in upper case. An id that is there as it is written comes first, so
-`@Fig:a` is `Fig:a` if something has that id.
+the name in upper case, for names that you have set in lower case. An id that is
+there as it is written comes first, so `@Fig:a` is `Fig:a` if something has that
+id.
 
 An id that is nowhere in the document is left as it was, with a warning: a
 bibliography may have it, or another chapter, if the document is one of
@@ -170,13 +168,7 @@ Everything is in the metadata, and all of it can be left out.
 To start a document, copy this block:
 
 ```yaml
-xref:
-  figure: {reference: figure}
-  table: {reference: table}
-  equation: {reference: equation}
-  listing: {reference: listing}
-  section: {reference: section}
-  chapter: {reference: chapter}
+xref: true
 amsthm:
   plain:
     - Theorem:
@@ -190,22 +182,38 @@ amsthm:
     - Case
 ```
 
-The filter is made to be general, so neither half is built in:
-
-- **`xref`: what a reference is called.** Without it, a reference has the name
-  that LaTeX has in the caption, "Figure 1", also in the middle of a sentence.
-  With it, `@fig:a` is "figure 1" and `@Fig:a` is "Figure 1", like `\cref` and
-  `\Cref` of LaTeX's cleveref. (pandoc-crossref has "fig. 1" and "Fig. 1":
-  `{reference: fig.}` gives those.) Captions say "Figure 1" with or without it.
-- **`amsthm`: which theorems there are.** As in LaTeX, there are none until you
-  declare them. This is a common set; add and take away as you like.
-  `Lemma` and `Corollary`, under `Theorem`, share its counter. These are
-  the options of pandoc-amsthm, and
+- **`xref: true`** numbers everything but theorems, with the names that LaTeX has
+  in captions: "Figure 1", and the same in a reference to it, wherever it is in
+  the sentence. (Without `amsthm`, that is what the filter does anyway.)
+- **`amsthm`** declares the theorems. The filter is made to be general, so, as in
+  LaTeX, there are none until you do. This is a common set; add and take away
+  as you like. `Lemma` and `Corollary`, under `Theorem`, share its counter.
+  These are the options of pandoc-amsthm, and
   [its documentation](https://ickc.github.io/pandoc-amsthm/#options) has the
   rest of them: names, styles, numbers within sections.
 
 What gets a number, and which, is LaTeX's default in either case: through the
 document, or within chapters in a class that has them.
+
+### References in lower case
+
+"As Figure 1 shows" and "as figure 1 shows" are both widely used. LaTeX's
+packages differ too: hyperref's `\autoref` has a capital there, and cleveref's
+`\cref` has none. For lower case, write this in place of `xref: true`:
+
+```yaml
+xref:
+  figure: {reference: figure}
+  table: {reference: table}
+  equation: {reference: equation}
+  listing: {reference: listing}
+  section: {reference: section}
+  chapter: {reference: chapter}
+```
+
+Then `@fig:a` is "figure 1", and at the start of a sentence `@Fig:a` is
+"Figure 1". Captions still say "Figure 1". A theorem is called what it is
+declared as, "Theorem 1".
 
 ### The `xref` map
 

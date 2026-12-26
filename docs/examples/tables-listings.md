@@ -1,11 +1,8 @@
 ---
 title: Tables, listings and others
 xref:
-  table: {reference: table}
-  listing: {reference: listing}
   algorithm:
     name: Algorithm
-    reference: algorithm
 ---
 
 The id of a table is in its caption:
@@ -33,7 +30,6 @@ Any other class can be a kind of its own. This document has in its metadata
 xref:
   algorithm:
     name: Algorithm
-    reference: algorithm
 ```
 
 and so a div with the class `algorithm` is numbered in the same way:
