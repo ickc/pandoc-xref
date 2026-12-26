@@ -1,7 +1,7 @@
 <!-- pandoc: -s -->
 ---
 title: Options
-figPrefix: figure
+figPrefix: [fig., figs.]
 eqnPrefix: [equation, equations]
 figureTitle: Abbildung
 chapters: true
@@ -10,4 +10,4 @@ cref: true
 figureTemplate: "$$i$$"
 ---
 
-@fig:a, @Fig:a, [@fig:a; @fig:b], [@eq:a; @eq:b], @tbl:a.
+@fig:a, @Fig:a, [@fig:a; @fig:b], [@Fig:a; @Fig:b], [@eq:a; @eq:b], @tbl:a.

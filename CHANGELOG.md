@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-26)
 
 - A reference to a heading with no number gives its title: `\nameref` in
   LaTeX, a link with the title in it elsewhere.
@@ -10,6 +10,9 @@
   start of a sentence, unless something has the id `Fig:a`. A document with
   theorems alone (`amsthm:` and no `xref:`) is as it was. `pandoc-xref-port`
   leaves `@Fig:a` as it is.
+- `pandoc-xref-port` takes the plural that `figPrefix: [fig., figs.]` has, where
+  it wrote "fig.s".
+- The documentation has a site: <https://ickc.github.io/pandoc-xref/>.
 - For a live preview: `Page` writes `span.xref-title`, `data-xref-title` and
   `data-xref-or`, which this version's `preview/xref.js` reads.
 

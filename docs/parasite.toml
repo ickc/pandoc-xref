@@ -1,0 +1,89 @@
+# The docs site's config for para (https://github.com/ickc/parasite), laid out
+# as pandoc-amsthm's. Built in docs/ by `pixi run docs`. Trusted (`para trust
+# docs`): its filters run, it reads files above docs/, and the PDFs need
+# LuaLaTeX.
+[site]
+title = "pandoc-xref"
+description = "Numbers and cross-references for pandoc, the same in every format"
+url = "https://ickc.github.io/pandoc-xref/"
+lang = "en-GB"
+theme = "ink"
+sitemap = true
+open-graph = true
+footer = "<p>© 2026 Kolen Cheung · BSD-3-Clause</p>"
+
+[site.repo]
+url = "https://github.com/ickc/pandoc-xref"
+actions = ["source", "issue"]
+
+# every Markdown file
+[[collections]]
+dir = ""
+exclude = []
+
+# the pages include the repository's README.md and CHANGELOG.md, above this folder
+[read]
+include-roots = [".."]
+
+# the filters the examples name in their _metadata.yml; pandoc-xref is the one
+# of this commit, which `pixi run docs` builds
+[filters]
+pandoc-xref = { external = "../target/release/pandoc-xref" }
+"../example-source.lua" = { lua = "example-source.lua" }
+
+[profiles.html]
+email-obfuscation = "javascript"
+file = "{stem}.html"
+
+# the PDFs of the pages whose format names pdf (examples/ and example/)
+[profiles.pdf]
+writer = "pdf"
+engine = "lualatex"
+file = "{stem}.pdf"
+label = "PDF"
+
+[media]
+"" = ""
+
+[[nav]]
+href = "index.md"
+text = "Home"
+[[nav]]
+href = "graph.md"
+text = "Graph"
+icon = "graph"
+label = true
+[[nav]]
+text = "Examples"
+menu = [
+    { href = "examples.md", text = "Overview" },
+    { href = "examples/figures.md", text = "Figures" },
+    { href = "examples/tables-listings.md", text = "Tables, listings and others" },
+    { href = "examples/equations.md", text = "Equations" },
+    { href = "examples/references.md", text = "References" },
+    { href = "examples/titles.md", text = "Titles" },
+    { href = "examples/numbering.md", text = "Numbering" },
+    { href = "examples/names.md", text = "Names" },
+    { href = "examples/theorems.md", text = "Theorems" },
+    { text = "---" },
+    { href = "example/index.md", text = "Full example" },
+]
+[[nav]]
+href = "porting.md"
+text = "Porting"
+[[nav]]
+href = "changelog.md"
+text = "Changelog"
+[[nav]]
+href = "https://github.com/ickc/pandoc-xref"
+text = "GitHub"
+icon = "github"
+
+# every page a node, coloured by its top directory; graph.md is the graph's
+# page, para placing the viewer after its words
+[graph]
+page = "graph.md"
+directories = 1
+exclude = ["graph.html", "404.html"]
+
+[search]

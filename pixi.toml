@@ -27,3 +27,11 @@ test-rust = "cargo test"
 test-cases = { cmd = "python tests/cases.py", depends-on = ["build"] }
 test-formats = { cmd = "python tests/formats.py", depends-on = ["build"] }
 test = { depends-on = ["test-rust", "test-cases", "test-formats"] }
+
+# The docs site, built by para (https://github.com/ickc/parasite), installed
+# once per machine in ~/.local/opt/para. The examples' PDFs need LuaLaTeX on
+# PATH (TeX Live's scheme-medium, as CI installs; not tracked by pixi).
+para-install = "curl -fsSL https://raw.githubusercontent.com/ickc/parasite/main/scripts/install | sh -s -- $HOME/.local/opt/para"
+build-release = "cargo build --release --locked --bins"
+docs = { cmd = "$HOME/.local/opt/para/bin/para build -o output", cwd = "docs", depends-on = ["build-release"] }
+docs-check = { cmd = "$HOME/.local/opt/para/bin/para check -o output", cwd = "docs" }

@@ -24,8 +24,13 @@ is only what pandoc itself reads as an attribute or a citation. A second
 program, `pandoc-xref-port`, rewrites a document from pandoc-crossref's
 syntax: see [Porting](#porting-from-pandoc-crossref).
 
-**Status: alpha.** The syntax may still change; [CHANGELOG.md](CHANGELOG.md)
-will say so.
+**Learn by example:** the [examples](https://ickc.github.io/pandoc-xref/examples.html)
+are short documents, one for each topic, with their source and what the filter
+makes of it. A guide to [porting](https://ickc.github.io/pandoc-xref/porting.html)
+from pandoc-crossref is there too.
+
+**Status: alpha.** The syntax may still change; the
+[changelog](https://ickc.github.io/pandoc-xref/changelog.html) will say so.
 
 ## Usage
 
@@ -194,7 +199,8 @@ share/pandoc/filters/pandoc-xref.preview/xref.css
 An editor that made every number again at each key would send and draw most
 of the document again for a figure added at the top. `pandoc_xref::Page`, in
 the library, writes each block with no number in it, and the page counts:
-[preview/xref.js](preview/xref.js) with [preview/xref.css](preview/xref.css),
+[preview/xref.js](https://github.com/ickc/pandoc-xref/blob/main/preview/xref.js)
+with [preview/xref.css](https://github.com/ickc/pandoc-xref/blob/main/preview/xref.css),
 which need nothing else and no build step. The three are of one version.
 [Panda](https://github.com/ickc/panda-editor) does so.
 
@@ -254,6 +260,16 @@ change, `--update`, and read the diff), and in `tests/page` for `Page`;
 `formats.py` makes PDFs with LaTeX and Typst, HTML, Word, OpenDocument, EPUB
 and plain text of one document, and checks that all say the same; `amsthm.py`
 compares with pandoc-amsthm.
+
+The [site](https://ickc.github.io/pandoc-xref/) is made from `docs/` by
+[para](https://github.com/ickc/parasite), with the filter of the same commit;
+its PDFs need LuaLaTeX:
+
+```sh
+pixi run para-install   # once: para, in ~/.local/opt/para
+~/.local/opt/para/bin/para trust docs
+pixi run docs           # into docs/output
+```
 
 The filter is also a Rust library, on
 [panir](https://github.com/ickc/panir)'s types: `pandoc_xref::xref(&mut doc,

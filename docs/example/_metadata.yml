@@ -1,0 +1,12 @@
+# The page here is a document on its own, made with the filter.
+# example-source.lua appends the page's Markdown and what the filter makes of it.
+filters:
+  - pandoc-xref
+  # before the appended .panel-tabset is made into tabs
+  - path: ../example-source.lua
+    at: pre-ast
+number-sections: true
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
