@@ -4,9 +4,13 @@ xref:
   within: section
   table:
     within: none
+    reference: table
+  figure: {reference: figure}
+  equation: {reference: equation}
 ---
 
-The metadata of this document has
+A `within` for every kind, and one for tables alone, are in the metadata of this
+document:
 
 ```yaml
 xref:
@@ -15,8 +19,8 @@ xref:
     within: none
 ```
 
-so everything is numbered within its section, but for tables, which are numbered
-through the document. Without `within`, numbers are as LaTeX's class has them:
+So everything is numbered within its section, "2.1", but tables are numbered
+through the document, "2". Without `within`, numbers are as LaTeX's class has them:
 through an article, and within the chapters of a book.
 
 Number the sections, with `--number-sections`: a section's own number is

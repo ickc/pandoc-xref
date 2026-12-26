@@ -2,9 +2,12 @@
 title: A short report
 xref:
   within: section
-  figure:
-    reference: figure
-  algorithm: Algorithm
+  figure: {reference: figure}
+  table: {reference: table}
+  equation: {reference: equation}
+  listing: {reference: listing}
+  section: {reference: section}
+  algorithm: {name: Algorithm, reference: algorithm}
 amsthm:
   plain:
     - Proposition

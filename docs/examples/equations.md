@@ -1,5 +1,7 @@
 ---
 title: Equations
+xref:
+  equation: {reference: equation}
 ---
 
 An equation has a number if it has an id, which a span around it gives:

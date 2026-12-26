@@ -1,19 +1,25 @@
 ---
 title: Theorems
+xref:
+  equation: {reference: equation}
 amsthm:
   plain:
     - Theorem:
         - Lemma
+        - Corollary
+    - Proposition:
+        - Conjecture
   definition:
     - Definition
-xref: true
+  remark:
+    - Case
 ---
 
 With an `amsthm:` map in the metadata, the filter also does what
 [pandoc-amsthm](https://ickc.github.io/pandoc-amsthm/) does, with the same
-syntax and options. Use one or the other, not both. `xref: true` is for the
-rest, figures and all; without it, a document that has `amsthm:` gets theorems
-alone.
+syntax and options. Use one or the other, not both. `xref:` is for the rest,
+figures and all: a map of settings, or `true`. Without it, a document that has
+`amsthm:` gets theorems alone.
 
 ::: {#def:even .Definition}
 A number is *even* if it is twice another.

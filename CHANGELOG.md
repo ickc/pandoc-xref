@@ -12,7 +12,8 @@
   leaves `@Fig:a` as it is.
 - `pandoc-xref-port` takes the plural that `figPrefix: [fig., figs.]` has, where
   it wrote "fig.s".
-- The documentation has a site: <https://ickc.github.io/pandoc-xref/>.
+- The documentation has a site, <https://ickc.github.io/pandoc-xref/>, with a
+  guide for LaTeX users, and the README recommends settings to start with.
 - For a live preview: `Page` writes `span.xref-title`, `data-xref-title` and
   `data-xref-or`, which this version's `preview/xref.js` reads.
 

@@ -25,8 +25,9 @@ pdf = ["pdf"]
 build = "cargo build --bins --examples"
 test-rust = "cargo test"
 test-cases = { cmd = "python tests/cases.py", depends-on = ["build"] }
+test-guide = { cmd = "python tests/guide.py", depends-on = ["build"] }
 test-formats = { cmd = "python tests/formats.py", depends-on = ["build"] }
-test = { depends-on = ["test-rust", "test-cases", "test-formats"] }
+test = { depends-on = ["test-rust", "test-cases", "test-guide", "test-formats"] }
 
 # The docs site, built by para (https://github.com/ickc/parasite), installed
 # once per machine in ~/.local/opt/para. The examples' PDFs need LuaLaTeX on

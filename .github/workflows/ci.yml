@@ -30,6 +30,7 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --locked --bins --examples
       - run: pixi run python tests/cases.py
+      - run: pixi run python tests/guide.py
       - run: node --test tests/preview.test.mjs
       - name: The Rust crates' notices are current
         if: matrix.os == 'ubuntu-latest'
