@@ -18,5 +18,8 @@ LaTeX.
 | [Names](examples/names.md) | Names of your own, in another language, and capitals |
 | [Theorems](examples/theorems.md) | pandoc-amsthm's theorems, with the rest |
 
+If you know LaTeX, the [guide for LaTeX users](latex.md) has all of the syntax in
+one page.
+
 The [full example](example/index.md) is a short report with most of it in one
 document.
