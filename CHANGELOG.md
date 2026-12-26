@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+- `\ref{id}` and `\eqref{id}` inside a formula are the number, in every format:
+  outside LaTeX they stayed as they were, to a label that is not there.
+
 ## 0.2.0 (2026-12-26)
 
 - A reference to a heading with no number gives its title: `\nameref` in

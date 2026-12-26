@@ -19,3 +19,5 @@ $$\begin{gather} j \label{eq:gather} \end{gather}$$
 \begin{figure} \label{fig:raw} \end{figure}
 
 @eq:one, @eq:two, @eq:first, [@eq:tagged], [-@eq:last], @eq:in, @eq:out, @eq:star, @eq:gather, @fig:raw, \eqref{eq:last}.
+
+In a formula: $x \overset{\eqref{eq:one}}{=} y$, $\ref{eq:last} \\ \eqref{eq:nowhere} \é$.
