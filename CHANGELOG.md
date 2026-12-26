@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-26)
 
 The first version: figures, subfigures, tables, equations, listings, other
 kinds and sections; theorems as pandoc-amsthm 4.0.0 has them; and

@@ -29,8 +29,18 @@ will say so.
 
 ## Usage
 
+With [pixi](https://pixi.sh), from pandoc-forge:
+
 ```sh
-cargo install --git https://github.com/ickc/pandoc-xref
+pixi workspace channel add --prepend https://prefix.dev/pandoc-forge/dev
+pixi add pandoc pandoc-xref
+```
+
+or the program for your system from the
+[releases](https://github.com/ickc/pandoc-xref/releases), or
+`cargo install --git https://github.com/ickc/pandoc-xref`. Then
+
+```sh
 pandoc --filter pandoc-xref --citeproc --number-sections paper.md -o paper.pdf
 ```
 

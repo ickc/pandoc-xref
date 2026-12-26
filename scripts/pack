@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# One archive of a release: OUT/pandoc-xref-VERSION-PLATFORM.tar.gz.
+#
+#   scripts/pack VERSION PLATFORM OUT
+#
+# PLATFORM is the machine's this runs on (linux-64, osx-arm64, win-64, ...),
+# for the two programs, or `noarch`, for the filter as wasm and what a live
+# preview needs, laid out as a package installs them.
+set -euo pipefail
+version=$1
+platform=$2
+mkdir -p "$3"
+out=$(cd "$3" && pwd)
+cd "$(dirname "$0")/.."
+target=${CARGO_TARGET_DIR:-target}
+name=pandoc-xref-$version-$platform
+stage=$(mktemp -d)
+mkdir "$stage/$name"
+
+case $platform in
+noarch)
+    cargo build --release --locked --target wasm32-wasip1 --bin pandoc-xref
+    filters=$stage/$name/share/pandoc/filters
+    mkdir -p "$filters/pandoc-xref.preview"
+    cp "$target/wasm32-wasip1/release/pandoc-xref.wasm" "$filters/"
+    cp preview/xref.js preview/xref.css "$filters/pandoc-xref.preview/"
+    ;;
+*)
+    triple= exe=
+    case $platform in
+    # one file for any Linux
+    linux-64) triple=x86_64-unknown-linux-musl ;;
+    linux-aarch64) triple=aarch64-unknown-linux-musl ;;
+    # the C runtime linked in: nothing to install first
+    win-*) export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static" exe=.exe ;;
+    esac
+    cargo build --release --locked --bins ${triple:+--target "$triple"}
+    for program in pandoc-xref pandoc-xref-port; do
+        built=$target/${triple:+$triple/}release/$program$exe
+        # it runs here, and gives back a document it has nothing to do in
+        empty='{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[]}'
+        [ "$(printf %s "$empty" | "$built" markdown | tr -d ' \r\n')" = "$empty" ] ||
+            { echo "$built: an empty document came back changed" >&2; exit 1; }
+        cp "$built" "$stage/$name/"
+    done
+    ;;
+esac
+cp README.md CHANGELOG.md LICENSE RUST-NOTICES.txt "$stage/$name/"
+# (written beside what it packs: tar takes a Windows path for a remote host)
+(cd "$stage" && tar -czf "$name.tar.gz" "$name")
+mv "$stage/$name.tar.gz" "$out/"
