@@ -131,7 +131,7 @@ impl Font {
             Inline::Cite(_) => true,
             Inline::RawInline(raw) if raw.format.as_str() == "tex" => {
                 match crate::refs::raw_ref(&raw.text) {
-                    Some(("ref", _)) => true,
+                    Some(("ref" | "nameref", _)) => true,
                     Some(("eqref", _)) => self == Font::Bold,
                     _ => false,
                 }
@@ -376,9 +376,9 @@ impl Default for Counter {
     }
 }
 
-/// An environment as references know it: its id, its name, and its number,
-/// if it has one.
-pub(crate) type Named = (String, String, Option<String>);
+/// An environment as references know it: its id, its name, its number, if it
+/// has one, and its note, which is its title (a proof's is not, in LaTeX).
+pub(crate) type Named = (String, String, Option<String>, Vec<Inline>);
 
 /// What the metadata declares, and the counters.
 pub(crate) struct Theorems {
@@ -851,7 +851,10 @@ impl Theorems {
         }
         if let Some(note) = note {
             let mut run = vec![Inline::Space, "(".into()];
-            run.extend(note);
+            match self.page {
+                true => run.push(crate::page::title(note)),
+                false => run.extend(note),
+            }
             run.push(")".into());
             runs.push((run, vec![]));
         }
@@ -1105,15 +1108,16 @@ fn take_note(div: &mut Div, options: &mut Theorems) -> Option<Vec<Inline>> {
 }
 
 /// Not LaTeX: the heading, the body's font, the end of a proof; and the
-/// number.
+/// number, and the note.
 fn environment(
     div: &mut Div,
     t: usize,
     options: &mut Theorems,
     ctx: &mut Ctx,
-) -> Option<Option<String>> {
+) -> Option<(Option<String>, Vec<Inline>)> {
     // (before the body is in its font, which the note is not)
     let note = take_note(div, options);
+    let name = note.clone().unwrap_or_default();
     let (mut title, number) = options.header(t, note, ctx)?;
     let space = title.pop()?;
     let header = vec![
@@ -1173,18 +1177,19 @@ fn environment(
     if !div.attr.classes.iter().any(|c| c.as_str() == class) {
         div.attr.classes.push(class.into());
     }
-    Some(number)
+    Some((number, name))
 }
 
 /// LaTeX: the div's own blocks between `\begin{...}` and `\end{...}`, sharing
-/// a line with the first and last paragraphs, in a bare div.
+/// a line with the first and last paragraphs, in a bare div; and the note.
 fn latex_environment(
     div: &mut Div,
     t: usize,
     options: &mut Theorems,
     ctx: &mut Ctx,
-) -> Option<Block> {
+) -> Option<(Block, Vec<Inline>)> {
     let note = take_note(div, options);
+    let name = note.clone().unwrap_or_default();
     let env = &options.theorems[t].env_name;
     let mut opening = vec![Inline::raw("latex", format!("\\begin{{{env}}}"))];
     if let Some(mut note) = note {
@@ -1214,13 +1219,11 @@ fn latex_environment(
         }
         _ => content.push(Block::Plain(vec![closing])),
     }
-    Some(
-        Div {
-            attr: Attr::default(),
-            content,
-        }
-        .into(),
-    )
+    let block = Div {
+        attr: Attr::default(),
+        content,
+    };
+    Some((block.into(), name))
 }
 
 // ---------------------------------------------------------------------------
@@ -1314,14 +1317,16 @@ impl Theorems {
         let t = self.find(&div.attr.classes, true)?;
         let id = div.attr.identifier.to_string();
         let name = self.theorems[t].text.clone();
+        let titled = !self.theorems[t].proof;
+        let title = |note: Vec<Inline>| if titled { note } else { vec![] };
         if latex {
             // (LaTeX has the number)
             let number = self.theorems[t].numbered.then(String::new);
-            let block = latex_environment(div, t, self, ctx)?;
-            return Some(((id, name, number), Some(block)));
+            let (block, note) = latex_environment(div, t, self, ctx)?;
+            return Some(((id, name, number, title(note)), Some(block)));
         }
-        let number = environment(div, t, self, ctx)?;
-        Some(((id, name, number), None))
+        let (number, note) = environment(div, t, self, ctx)?;
+        Some(((id, name, number, title(note)), None))
     }
 
     /// A heading: it steps the sections' counters.

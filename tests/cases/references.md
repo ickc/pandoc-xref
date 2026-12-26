@@ -29,6 +29,7 @@ Italic: @fig:a, [@fig:a], [-@eq:a], [see *really* @fig:a, left] and [$$c$$]{#eq:
 - [@fig:a; @knuth]
 - @Fig:a
 - @fig:none, @fig:none and \ref{fig:none}
+- @Fig:nowhere
 - A note.[^1]
 
 [^1]: In a note, @eq:a.

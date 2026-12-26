@@ -68,7 +68,6 @@
 )
 <fig:rows>
 
-Section~#link(<sec:one>)[1], Figure~#link(<fig:a>)[1], Table~#link(<tbl:a>)[1], Equation~\(#link(<eq:b>)[1])\; #cite(<sec:none>, form: "prose"), #cite(<fig:none>, form: "prose"), #cite(<fig:l>, form: "prose").
-%% [pandoc-xref] warning: a reference to sec:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+Section~#link(<sec:one>)[1], Figure~#link(<fig:a>)[1], Table~#link(<tbl:a>)[1], Equation~\(#link(<eq:b>)[1])\; #link(<sec:none>)[Not counted], #cite(<fig:none>, form: "prose"), #cite(<fig:l>, form: "prose").
 %% [pandoc-xref] warning: a reference to fig:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a reference to fig:l, which has no number; LaTeX prints the last number before it, other output leaves it unresolved

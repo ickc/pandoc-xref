@@ -3,7 +3,7 @@ title: Every format
 numbersections: true
 xref:
   within: section
-  algorithm: {name: Algorithm}
+  algorithm: {name: Algorithm, reference: algorithm}
 amsthm:
   plain: [Theorem, Claim]
   parent_counter: section
@@ -67,7 +67,7 @@ Ref @eq:k and [@eq:o] end.
 
 ![Panel below](c.png){#fig:below width=30%}
 
-Cap of three panels.
+Cap of three panels
 :::
 
 | a | b |
@@ -107,13 +107,13 @@ Cap: a theorem, with [$$c = d$$]{#eq:c}.
 sorted(x)
 ~~~
 
-Cap of a listing.
+Cap of a listing
 :::
 
 ::: {#alg:a .algorithm}
 Do it.
 
-Cap of an algorithm.
+Cap of an algorithm
 :::
 
 [$$\begin{align} e &= f \\ g &= h \end{align}$$]{#eq:rows}
@@ -139,3 +139,33 @@ And one after it:
 [$$c = d$$]{#eq:after}
 
 Ref @eq:after end.
+
+# Thanks to *all* {#sec:thanks .unnumbered}
+
+# Ends with a stop. {#sec:stop .unnumbered}
+
+Ref @sec:thanks end.
+
+Ref [see @sec:thanks, whole] end.
+
+Ref @Sec:first and @Sec:thanks end.
+
+Ref \nameref{sec:thanks} end.
+
+Ref \nameref{sec:first} and @sec:stop end.
+
+Ref \nameref{fig:a} and \nameref{fig:no} end.
+
+Ref \nameref{fig:rows} and \nameref{fig:l} end.
+
+Ref \nameref{tbl:d} end.
+
+Ref \nameref{lst:a} and \nameref{alg:a} end.
+
+Ref \nameref{thm:c} end.
+
+Ref @Alg:a end.
+
+::: {#thm:c .Theorem}
+[Of *Lagrange*, with a note]{.info} Cap: a theorem with a title.
+:::

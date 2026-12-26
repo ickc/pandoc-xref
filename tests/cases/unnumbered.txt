@@ -28,7 +28,6 @@ b  (1)
 
 Not counted.
 
-Section 1, Figure 1, Table 1, Equation (1); @sec:none, @fig:none, @fig:l.
-%% [pandoc-xref] warning: a reference to sec:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+Section 1, Figure 1, Table 1, Equation (1); Not counted, @fig:none, @fig:l.
 %% [pandoc-xref] warning: a reference to fig:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a reference to fig:l, which has no number; LaTeX prints the last number before it, other output leaves it unresolved

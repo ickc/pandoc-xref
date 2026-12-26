@@ -24,8 +24,9 @@
 <li><a href="#fig:a">1</a>, (<a href="#eq:a">1</a>) and <a href="#eq:a">1</a></li>
 <li><span class="citation" data-cites="knuth">[@knuth]</span> and <span class="citation" data-cites="knuth">@knuth</span></li>
 <li><span class="citation" data-cites="fig:a knuth">[@fig:a; @knuth]</span></li>
-<li><span class="citation" data-cites="Fig:a">@Fig:a</span></li>
+<li>Figure <a href="#fig:a">1</a></li>
 <li><span class="citation" data-cites="fig:none">@fig:none</span>, <span class="citation" data-cites="fig:none">@fig:none</span> and </li>
+<li><span class="citation" data-cites="Fig:nowhere">@Fig:nowhere</span></li>
 <li>A note.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
 </ul>
 <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
@@ -35,5 +36,5 @@
 </ol>
 </section>
 %% [pandoc-xref] warning: a citation mixes ids of this document with other keys, and is left to citeproc: [@fig:a; @knuth]
-%% [pandoc-xref] warning: @Fig:a is not an id of this document; @fig:a gives the name and the number (see https://ickc.github.io/pandoc-amsthm/porting.html)
 %% [pandoc-xref] warning: @fig:none: nothing numbered in this document has this id
+%% [pandoc-xref] warning: @Fig:nowhere: nothing numbered in this document has this id

@@ -6,7 +6,7 @@
 //! the metadata says what is numbered and how; one walk of the document, in
 //! order, numbers it and makes an index of the ids; a second replaces the
 //! references. In LaTeX the first writes the commands that make LaTeX number
-//! the same things, and the second writes `\ref`.
+//! the same things, and the second writes `\ref` and `\nameref`.
 //!
 //! [`port`] rewrites a document that was written for pandoc-crossref.
 
@@ -173,5 +173,6 @@ pub fn xref(doc: &mut Pandoc, conversion: &Conversion) -> Result<(), FilterError
         }
     }
     let mut refs = Refs::new(numberer.index, latex, all_kinds);
+    refs.beamer = format == "beamer";
     panir::apply_with(doc, &mut refs, conversion)
 }

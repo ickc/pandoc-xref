@@ -26,7 +26,12 @@
 
 /** What a reference to an id needs.
  *
- * @typedef {{ name: string, number: string, equation: boolean }} Entry */
+ * @typedef {object} Entry
+ * @property {string} name
+ * @property {string | null} number Null: it has none.
+ * @property {boolean} equation
+ * @property {boolean} cited Whether a citation gives the title.
+ * @property {HTMLElement | undefined} title */
 
 /** @type {readonly (readonly [number, string])[]} */
 const ROMAN = [
@@ -133,20 +138,67 @@ function setText(node, text) {
   if (node !== null && node.textContent !== text) node.textContent = text;
 }
 
+/** Whether a node is an element (of any document: no `instanceof`).
+ *
+ * @param {Node} n
+ * @returns {n is Element} */
+const isElement = (n) => n.nodeType === 1;
+
+/** What a reference shows of a title: no notes, no links, no ids, and of a
+ * reference in it only what is shown (`Bare` in refs.rs).
+ *
+ * @param {Element} from
+ * @param {boolean} within Whether it is for a title: a reference in it that
+ *   gives a title is then as it was written, or they would grow.
+ * @returns {Node[]} */
+function copied(from, within) {
+  return Array.from(from.childNodes).flatMap((n) => {
+    if (!isElement(n)) return [n.cloneNode()];
+    if (n.matches(".footnote-ref")) return [];
+    if (n.matches(".xref-cite")) {
+      const as = !n.classList.contains("xref-found") || (within && n.classList.contains("xref-titled"));
+      const shown = n.querySelector(as ? ".xref-as" : ".xref-is");
+      return shown === null ? [] : copied(shown, within);
+    }
+    if (n.matches(".xref-to, a, details, summary")) return copied(n, within);
+    // (a formula is whole, as it was typeset)
+    const copy = /** @type {Element} */ (n.cloneNode(n.matches(".math")));
+    if (copy.childNodes.length === 0) copy.append(...copied(n, within));
+    copy.removeAttribute("id");
+    return [copy];
+  });
+}
+
+/** Writes a title in a link, if it is not there.
+ *
+ * @param {Element} link
+ * @param {Element} title
+ * @param {boolean} within */
+function setTitle(link, title, within) {
+  const box = title.ownerDocument.createElement("span");
+  box.append(...copied(title, within));
+  // (as \nameref does)
+  const last = box.lastChild;
+  if (last?.nodeType === 3) last.textContent = (last.textContent ?? "").replace(/\.$/, "");
+  if (link.innerHTML !== box.innerHTML) link.replaceChildren(...box.childNodes);
+}
+
 export class CrossReferences {
   /** The equations' numbers by label, as last typeset.
    * @type {ReadonlyMap<string, string>} */
   #tags = new Map();
+  /** Whether a reference shows a title with a formula in it. */
+  #formulas = false;
 
-  /** The equations typeset: whether a number is not what it was (the
-   * references are then to be written again: `update`).
+  /** The formulas typeset: whether the references are to be written again
+   * (`update`), as a number is not what it was, or a title has a formula.
    *
    * @param {ReadonlyMap<string, string>} tags the numbers by label
    * @returns {boolean} */
   typeset(tags) {
     const was = this.#tags;
     this.#tags = tags;
-    return tags.size !== was.size || [...tags].some(([label, tag]) => was.get(label) !== tag);
+    return this.#formulas || tags.size !== was.size || [...tags].some(([label, tag]) => was.get(label) !== tag);
   }
 
   /** Counts what is under `root` and writes its numbers and references;
@@ -159,19 +211,32 @@ export class CrossReferences {
     // (one list, in the document's order: a number's place is inside the
     // thing numbered, so after it)
     /** @type {NodeListOf<HTMLElement>} */
-    const all = root.querySelectorAll("[data-xref], .xref-n, .xref-cite");
+    const all = root.querySelectorAll("[data-xref], [data-xref-title], .xref-n, .xref-title, .xref-cite");
     if (all.length === 0) return false;
     const counter = new Counter();
     /** @type {Map<Element, string>} */
     const numbers = new Map();
     /** @type {Map<string, Entry>} */
     const entries = new Map();
+    /** The first title of each.
+     * @type {Map<Element, HTMLElement>} */
+    const titles = new Map();
     /** @type {HTMLElement[]} */
     const cites = [];
+    /** Those in a title, which are written before it is copied.
+     * @type {HTMLElement[]} */
+    const inTitles = [];
+    /** @type {[HTMLElement, Entry][]} */
+    const found = [];
     for (const e of all) {
       const kind = e.dataset.xref;
       if (kind === undefined) {
-        if (e.classList.contains("xref-cite")) cites.push(e);
+        const cited = e.dataset.xrefTitle;
+        if (cited !== undefined) found.push([e, { name: "", number: null, equation: false, cited: cited === "cited", title: undefined }]);
+        else if (e.classList.contains("xref-title")) {
+          const of = e.closest("[data-xref], [data-xref-title]");
+          if (of !== null && !titles.has(of)) titles.set(of, e);
+        } else if (e.classList.contains("xref-cite")) (e.closest(".xref-title") === null ? cites : inTitles).push(e);
         else setText(e, numbers.get(e.closest("[data-xref]") ?? e) ?? "");
         continue;
       }
@@ -188,13 +253,21 @@ export class CrossReferences {
       const equation = kind === "equation";
       if (equation && e.dataset.xrefPrefix !== number) e.dataset.xrefPrefix = number;
       const name = e.dataset.xrefName;
-      // (the first of an id that is there twice)
-      if (name === undefined || e.id === "" || entries.has(e.id)) continue;
+      if (name === undefined) continue;
       const label = e.dataset.xrefLabel ?? e.id;
       // (an equation not typeset yet, or that TeX refuses)
-      entries.set(e.id, { name, number: equation ? (this.#tags.get(label) ?? "?") : number, equation });
+      found.push([e, { name, number: equation ? (this.#tags.get(label) ?? "?") : number, equation, cited: false, title: undefined }]);
     }
-    for (const cite of cites) this.#write(cite, entries);
+    for (const [e, entry] of found) {
+      // (the first of an id that is there twice, but a number before a title)
+      if (e.id === "" || (entries.get(e.id)?.number ?? null) !== null || (entry.number === null && entries.has(e.id))) continue;
+      entry.title = titles.get(e);
+      entries.set(e.id, entry);
+    }
+    this.#formulas = false;
+    // (twice, for one in a title that is further down)
+    for (const cite of [...inTitles, ...inTitles]) this.#write(cite, entries, true);
+    for (const cite of cites) this.#write(cite, entries, false);
     return true;
   }
 
@@ -202,30 +275,56 @@ export class CrossReferences {
    * it was written otherwise (xref.css).
    *
    * @param {HTMLElement} cite
-   * @param {ReadonlyMap<string, Entry>} entries */
-  #write(cite, entries) {
+   * @param {ReadonlyMap<string, Entry>} entries
+   * @param {boolean} within Whether it is in a title. */
+  #write(cite, entries, within) {
     /** @type {HTMLElement[]} */
     const places = Array.from(cite.querySelectorAll(".xref-to"));
-    const found = places.map((p) => entries.get(p.dataset.xrefTo ?? ""));
-    const known = found.every((e) => e !== undefined);
+    const found = places.map((p) => {
+      const entry = entries.get(p.dataset.xrefTo ?? "");
+      return entry ?? entries.get(p.dataset.xrefOr ?? "");
+    });
+    const known = found.every((e, i) => {
+      const bare = places[i]?.dataset.xrefBare;
+      if (e === undefined) return false;
+      if (bare === "nameref") return e.title !== undefined;
+      return e.number !== null || (e.cited && e.title !== undefined && bare !== "ref" && bare !== "eqref");
+    });
     if (cite.classList.contains("xref-found") !== known) cite.classList.toggle("xref-found", known);
     if (!known) return;
+    const titled = found.some((e, i) => places[i]?.dataset.xrefBare === "nameref" || e?.number === null);
+    if (cite.classList.contains("xref-titled") !== titled) cite.classList.toggle("xref-titled", titled);
     places.forEach((place, i) => {
       const entry = found[i];
       if (entry === undefined) return;
-      const { name, number, equation } = entry;
+      const { number, equation } = entry;
       const bare = place.dataset.xrefBare;
-      const parentheses = bare === "eqref" || (equation && bare !== "ref");
+      const { xrefTo: to = "", xrefOr: or } = place.dataset;
+      const capital = or !== undefined && !entries.has(to);
+      const name = capital ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : entry.name;
+      const titled = bare === "nameref" || number === null;
+      const parentheses = !titled && (bare === "eqref" || (equation && bare !== "ref"));
       const before = `${bare === undefined && name !== "" ? name + NBSP : ""}${parentheses ? "(" : ""}`;
       // the link (a span in another link), with a text before and after it
       const link = place.firstElementChild;
       if (link === null) return;
+      if (capital) {
+        place.dataset.xrefIs = or;
+        if (link.hasAttribute("href")) link.setAttribute("href", `#${or}`);
+      } else if (place.dataset.xrefIs !== undefined) {
+        delete place.dataset.xrefIs;
+        if (link.hasAttribute("href")) link.setAttribute("href", `#${to}`);
+      }
       if (place.childNodes.length === 1) {
         link.before("");
         link.after("");
       }
       setText(place.firstChild, before);
-      setText(link.querySelector("summary") ?? link, number);
+      const text = link.querySelector("summary") ?? link;
+      if (titled && entry.title !== undefined) {
+        setTitle(text, entry.title, within);
+        this.#formulas ||= text.querySelector(".math") !== null;
+      } else setText(text, number ?? "");
       setText(place.lastChild, parentheses ? ")" : "");
     });
   }

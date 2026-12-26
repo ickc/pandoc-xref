@@ -10,6 +10,9 @@ use panir::{
     MathType, Meta, MetaFields, MetaValue, Order, Pandoc, Span, Text, items, stringify,
 };
 
+use crate::kinds::capitalised;
+use crate::refs::uncapitalised;
+
 /// pandoc-crossref's prefixes of ids, and the kinds they are.
 const PREFIXES: [(&str, &str); 5] = [
     ("fig", "figure"),
@@ -93,17 +96,12 @@ fn warn(message: impl std::fmt::Display) {
     eprintln!("[pandoc-xref-port] warning: {message}");
 }
 
-/// The kind of an id that pandoc-crossref would take, its prefix perhaps
-/// with a capital: `Fig:a` is `fig:a`, and capitalised.
-fn crossref_id(id: &str) -> Option<(&'static str, String, bool)> {
-    let (prefix, rest) = id.split_once(':')?;
-    let lower = {
-        let mut chars = prefix.chars();
-        let first = chars.next()?.to_ascii_lowercase();
-        format!("{first}{}", chars.as_str())
-    };
-    let (_, kind) = PREFIXES.iter().find(|(p, _)| *p == lower)?;
-    Some((kind, format!("{lower}:{rest}"), lower != prefix))
+/// The kind of an id that pandoc-crossref would take: `Fig:a` is `fig:a` at
+/// the start of a sentence, there as here.
+fn crossref_id(id: &str) -> Option<&'static str> {
+    let id = uncapitalised(id).unwrap_or_else(|| id.into());
+    let (_, kind) = PREFIXES.iter().find(|(p, _)| has_prefix(&id, p))?;
+    Some(kind)
 }
 
 fn has_prefix(id: &str, prefix: &str) -> bool {
@@ -365,12 +363,14 @@ impl Port {
         }
     }
 
-    /// The name of a kind in a reference, if the document has its own.
-    fn name(&self, kind: &str) -> String {
-        self.names
-            .get(kind)
-            .cloned()
-            .unwrap_or_else(|| capitalised(kind))
+    /// The name of a kind in a reference to an id, for where it is written
+    /// out: the document's own, if it has one.
+    fn name(&self, kind: &str, id: &str) -> String {
+        match self.names.get(kind) {
+            Some(name) if uncapitalised(id).is_none() => name.clone(),
+            Some(name) => capitalised(name),
+            None => capitalised(kind),
+        }
     }
 
     /// `Figure [-@fig:a]` for `@fig:a`, which would run into the text next
@@ -381,11 +381,11 @@ impl Port {
             if let Inline::Cite(cite) = &mut x
                 && let [c] = cite.citations.as_mut_slice()
                 && c.mode == CitationMode::AuthorInText
-                && let Some((kind, ..)) = crossref_id(&c.id)
+                && let Some(kind) = crossref_id(&c.id)
             {
                 c.mode = CitationMode::SuppressAuthor;
                 cite.content = vec![format!("[-@{}]", c.id).as_str().into()];
-                out.extend(panir::inlines(&self.name(kind)));
+                out.extend(panir::inlines(&self.name(kind, &c.id)));
                 out.push("\u{a0}".into());
             }
             out.push(x);
@@ -397,7 +397,10 @@ impl Port {
         let parts: Vec<_> = cite
             .citations
             .iter()
-            .map(|c| crossref_id(&c.id).filter(|(_, id, _)| !self.others.contains(id)))
+            .map(|c| {
+                let id = uncapitalised(&c.id).unwrap_or_else(|| c.id.to_string());
+                crossref_id(&id).filter(|_| !self.others.contains(&id))
+            })
             .collect();
         if parts.iter().all(Option::is_none) {
             return None;
@@ -423,7 +426,8 @@ impl Port {
             }
             .into()
         };
-        if let ([c], [(kind, id, capital)]) = (cite.citations.as_slice(), parts.as_slice()) {
+        if let [c] = cite.citations.as_slice() {
+            let id = &c.id;
             let mut out: Vec<Inline> = vec![];
             if c.mode == CitationMode::SuppressAuthor {
                 out.extend(led_by(&c.prefix));
@@ -433,14 +437,7 @@ impl Port {
                 out.extend(led_by(&c.prefix));
                 out.push(one(id, CitationMode::SuppressAuthor));
             } else {
-                let name = self.name(kind);
-                if *capital && capitalised(&name) != name {
-                    out.extend(panir::inlines(&capitalised(&name)));
-                    out.push("\u{a0}".into());
-                    out.push(one(id, CitationMode::SuppressAuthor));
-                } else {
-                    out.push(one(id, CitationMode::AuthorInText));
-                }
+                out.push(one(id, CitationMode::AuthorInText));
             }
             if !c.suffix.is_empty() {
                 if c.mode == CitationMode::AuthorInText {
@@ -451,25 +448,24 @@ impl Port {
             return Some(out);
         }
         // several: of one kind, its name once
-        let kind = parts[0].0;
+        let kind = parts[0];
         let plain = cite
             .citations
             .iter()
             .all(|c| c.prefix.is_empty() && c.suffix.is_empty());
-        if plain && parts.iter().all(|(k, ..)| *k == kind) {
+        if plain && parts.iter().all(|k| *k == kind) {
             let numbers = Cite {
-                citations: parts
+                citations: cite
+                    .citations
                     .iter()
-                    .map(|(_, id, _)| {
-                        citation(id, CitationMode::SuppressAuthor, &cite.citations[0])
-                    })
+                    .map(|c| citation(&c.id, CitationMode::SuppressAuthor, &cite.citations[0]))
                     .collect(),
                 content: vec![
                     format!(
                         "[{}]",
-                        parts
+                        cite.citations
                             .iter()
-                            .map(|(_, id, _)| format!("-@{id}"))
+                            .map(|c| format!("-@{}", c.id))
                             .collect::<Vec<_>>()
                             .join("; ")
                     )
@@ -480,24 +476,21 @@ impl Port {
             if cite.citations[0].mode == CitationMode::SuppressAuthor {
                 return Some(vec![numbers.into()]);
             }
-            let mut name = self.name(kind);
-            if parts[0].2 {
-                name = capitalised(&name);
-            }
+            let name = self.name(kind, &cite.citations[0].id);
             let mut out = panir::inlines(&format!("{name}s"));
             out.extend([Inline::Space, numbers.into()]);
             return Some(out);
         }
         // of several kinds: each on its own
         let mut out = vec![];
-        for (c, (_, id, _)) in cite.citations.iter().zip(&parts) {
+        for c in &cite.citations {
             if !out.is_empty() {
                 out.extend([",".into(), Inline::Space]);
             }
             let named = c.prefix.is_empty() && c.mode != CitationMode::SuppressAuthor;
             out.extend(led_by(&c.prefix));
             out.push(one(
-                id,
+                &c.id,
                 if named {
                     CitationMode::AuthorInText
                 } else {
@@ -543,13 +536,5 @@ fn citation(id: &str, mode: CitationMode, like: &Citation) -> Citation {
         suffix: vec![],
         mode,
         ..like.clone()
-    }
-}
-
-fn capitalised(s: &str) -> String {
-    let mut chars = s.chars();
-    match chars.next() {
-        Some(c) => c.to_uppercase().collect::<String>() + chars.as_str(),
-        None => String::new(),
     }
 }

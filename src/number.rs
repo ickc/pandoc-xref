@@ -68,7 +68,13 @@ impl Filter for Numberer {
     fn block(&mut self, x: &mut Block, ctx: &mut Ctx) -> Option<Vec<Block>> {
         match x {
             Block::Header(h) if self.output == Output::Page => {
+                if self.kinds.is_some() {
+                    h.content = vec![crate::page::title(std::mem::take(&mut h.content))];
+                }
                 if h.attr.has_class("unnumbered") {
+                    if self.kinds.is_some() {
+                        h.attr.set("data-xref-title", "cited");
+                    }
                     return None;
                 }
                 // (the level too: HTML has a paragraph for a heading of level
@@ -88,8 +94,10 @@ impl Filter for Numberer {
                 }
                 let kinds = self.kinds.as_ref()?;
                 let name = kinds.heading_name(h.level);
+                self.index.insert_title(&h.attr.identifier, &h.content);
                 if h.attr.has_class("unnumbered") {
-                    self.index.insert_unnumbered(&h.attr.identifier, name);
+                    self.index
+                        .insert_unnumbered_heading(&h.attr.identifier, name);
                 } else {
                     let number = self.sections.step(h.level);
                     self.index.insert(
@@ -126,8 +134,12 @@ impl Filter for Numberer {
                 }
                 let class = "table";
                 let unnumbered = take_unnumbered(&mut t.attr);
+                self.title(&t.attr.identifier, &mut t.caption);
                 let number = self.number(class, &t.attr.identifier, unnumbered);
                 if self.output != Output::Latex {
+                    if number.is_none() {
+                        self.mark_title(&mut t.attr);
+                    }
                     if let Some(n) = number {
                         self.mark(&mut t.attr, class);
                         self.label(&mut t.caption, class, &n);
@@ -187,7 +199,7 @@ impl Numberer {
             if self.output == Output::Page
                 && let Some((counter, levels)) = theorems.counter(d)
             {
-                let ((_, name, _), _) = theorems.block(d, latex, ctx)?;
+                let ((_, name, ..), _) = theorems.block(d, latex, ctx)?;
                 d.attr.set("data-xref", counter);
                 d.attr.set("data-xref-name", name);
                 if !levels.is_empty() {
@@ -195,7 +207,11 @@ impl Numberer {
                 }
                 return None;
             }
-            let ((id, name, number), block) = theorems.block(d, latex, ctx)?;
+            let ((id, name, number, note), block) = theorems.block(d, latex, ctx)?;
+            self.index.insert_title(&id, &note);
+            if number.is_none() {
+                self.mark_title(&mut d.attr);
+            }
             match number {
                 Some(n) => self.index.insert(
                     &id,
@@ -257,6 +273,29 @@ impl Numberer {
             },
         );
         Some(number)
+    }
+
+    /// What `\nameref` gives of a caption: the short one, if there is one.
+    fn title(&mut self, id: &str, caption: &mut Caption) {
+        match &caption.short {
+            Some(short) => self.index.insert_title(id, short),
+            None => self
+                .index
+                .insert_title(id, &flatten(caption.content.clone())),
+        }
+        if self.output == Output::Page
+            && let Some(first) = caption.content.first_mut().and_then(Block::inlines_mut)
+            && !first.is_empty()
+        {
+            *first = vec![crate::page::title(std::mem::take(first))];
+        }
+    }
+
+    /// For a page that counts, something with a title and no number.
+    fn mark_title(&self, attr: &mut Attr) {
+        if self.output == Output::Page && !attr.identifier.is_empty() {
+            attr.set("data-xref-title", "");
+        }
     }
 
     /// For a page that counts, what it counts.
@@ -344,11 +383,13 @@ impl Numberer {
         let number = if is_blank(&figure.caption) {
             None
         } else {
+            self.title(&figure.attr.identifier, &mut figure.caption);
             self.number(class, &figure.attr.identifier, unnumbered)
         };
 
-        if number.is_some() {
-            self.mark(&mut figure.attr, class);
+        match number {
+            Some(_) => self.mark(&mut figure.attr, class),
+            None => self.mark_title(&mut figure.attr),
         }
 
         // what is in it, its images as subfigures
@@ -418,7 +459,10 @@ impl Numberer {
         let Some(kinds) = &self.kinds else { return };
         let name = kinds.names("figure").1.to_string();
         let id = figure.attr.identifier.to_string();
-        if number.is_some() && self.output == Output::Page {
+        self.title(&id, &mut figure.caption);
+        if number.is_none() {
+            self.mark_title(&mut figure.attr);
+        } else if self.output == Output::Page {
             figure.attr.set("data-xref", "figure");
             figure.attr.set("data-xref-name", name.as_str());
             figure.attr.set("data-xref-sub", letter);
