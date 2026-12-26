@@ -1,7 +1,13 @@
 # pandoc-xref
 
 A [pandoc](https://pandoc.org) filter that numbers figures, tables,
-equations, listings, sections and theorems, and makes references to them:
+equations, listings, sections and theorems, and makes references to them.
+
+It is a superset of [pandoc-amsthm](https://github.com/ickc/pandoc-amsthm),
+which gives pandoc the theorem environments of LaTeX's `amsthm`: declared once
+in the metadata, typeset by LaTeX itself in LaTeX, and the same in every
+other format. This filter does all that, with the same syntax, and does so for
+everything else that LaTeX puts a number on:
 
 ```markdown
 ![The fit, and its bands](fit.png){#fig:fit}
@@ -11,7 +17,9 @@ equations, listings, sections and theorems, and makes references to them:
 By @eq:energy, the bands in @fig:fit are narrow.
 ```
 
-> By Equation (1), the bands in Figure 1 are narrow.
+> By equation (1), the bands in figure 1 are narrow.
+
+That is with the [recommended settings](#recommended-settings).
 
 The model is LaTeX's `\label` and `\ref`. In LaTeX the filter writes just
 those, and LaTeX does the numbering; in every other format (HTML, Word,
@@ -23,6 +31,11 @@ projects and do not read each other's documents. What a document says here
 is only what pandoc itself reads as an attribute or a citation. A second
 program, `pandoc-xref-port`, rewrites a document from pandoc-crossref's
 syntax: see [Porting](#porting-from-pandoc-crossref).
+
+**If you know LaTeX,** the
+[guide for LaTeX users](https://ickc.github.io/pandoc-xref/latex.html) is one
+page with each LaTeX construct and what to write instead. It is also the
+shortest way to teach the syntax to an agent.
 
 **Learn by example:** the [examples](https://ickc.github.io/pandoc-xref/examples.html)
 are short documents, one for each topic, with their source and what the filter
@@ -111,32 +124,38 @@ The two of them.
 :::
 ```
 
-`@fig:before` is then "Figure 1a".
+`@fig:before` is then "figure 1a".
 
 ## References
 
-A reference is a citation of an id:
+A reference is a citation of an id. With the
+[recommended settings](#recommended-settings),
 
 | Write | Get |
 |---|---|
-| `@fig:a` | Figure 1 |
-| `[@fig:a]` | (Figure 1) |
+| `@fig:a` | figure 1 |
+| `@Fig:a`, at the start of a sentence | Figure 1 |
+| `[@fig:a]` | (figure 1) |
 | `[-@fig:a]` | 1 |
-| `[see @fig:a, left]` | (see Figure 1, left) |
-| `[@fig:a; @eq:b]` | (Figure 1; Equation (2)) |
-| `Figures [-@fig:a; -@fig:b]` | Figures 1, 2 |
+| `[see @fig:a, left]` | (see figure 1, left) |
+| `[@fig:a; @eq:b]` | (figure 1; equation (2)) |
+| `figures [-@fig:a; -@fig:b]` | figures 1, 2 |
+| `@thm:a` | Theorem 1 |
 | `\ref{fig:a}`, `\eqref{eq:b}` | 1, (2) |
 | `\nameref{sec:a}` | the title of the section |
 | `@sec:b`, a heading that is `.unnumbered` | its title |
+
+Without any settings the names are those of the captions, "Figure 1" for
+`@fig:a` too. A theorem is called what it is declared as.
 
 **Titles.** `\nameref` gives, in every format, the title of a heading, the
 caption of a figure, table or listing (the short one, if there is one), or the
 note of a theorem; without a full stop at the end, and without its notes. An
 equation has no title.
 
-**At the start of a sentence** `@Fig:a` is `@fig:a` with a capital, where the
-names have none (`reference: fig.`): "Fig. 1". An id that is there as it is
-written comes first, so `@Fig:a` is `Fig:a` if something has that id.
+**At the start of a sentence** `@Fig:a` is `@fig:a` with the first letter of
+the name in upper case. An id that is there as it is written comes first, so
+`@Fig:a` is `Fig:a` if something has that id.
 
 An id that is nowhere in the document is left as it was, with a warning: a
 bibliography may have it, or another chapter, if the document is one of
@@ -144,39 +163,100 @@ several.
 
 ## Options
 
-In the metadata; these are all of them:
+Everything is in the metadata, and all of it can be left out.
+
+### Recommended settings
+
+To start a document, copy this block:
 
 ```yaml
 xref:
-  within: section         # number everything within sections: Figure 2.1
-  figure:
-    name: Fig.            # in captions, and in references
-    reference: figure     # in references, if not the same
-  table: {within: none}   # as above, for one kind
-  algorithm:              # another kind: a div with the class `algorithm`
-    name: Algorithm
-  css: false              # no style of the filter's in HTML
-  top-level-division: part
+  figure: {reference: figure}
+  table: {reference: table}
+  equation: {reference: equation}
+  listing: {reference: listing}
+  section: {reference: section}
+  chapter: {reference: chapter}
+amsthm:
+  plain:
+    - Theorem:
+        - Lemma
+        - Corollary
+    - Proposition:
+        - Conjecture
+  definition:
+    - Definition
+  remark:
+    - Case
 ```
 
-`within` takes `part`, `chapter`, `section`, `subsection`, ... or `none`.
+The filter is made to be general, so neither half is built in:
+
+- **`xref`: what a reference is called.** Without it, a reference has the name
+  that LaTeX has in the caption, "Figure 1", also in the middle of a sentence.
+  With it, `@fig:a` is "figure 1" and `@Fig:a` is "Figure 1", like `\cref` and
+  `\Cref` of LaTeX's cleveref. (pandoc-crossref has "fig. 1" and "Fig. 1":
+  `{reference: fig.}` gives those.) Captions say "Figure 1" with or without it.
+- **`amsthm`: which theorems there are.** As in LaTeX, there are none until you
+  declare them. This is a common set; add and take away as you like.
+  `Lemma` and `Corollary`, under `Theorem`, share its counter. These are
+  the options of pandoc-amsthm, and
+  [its documentation](https://ickc.github.io/pandoc-amsthm/#options) has the
+  rest of them: names, styles, numbers within sections.
+
+What gets a number, and which, is LaTeX's default in either case: through the
+document, or within chapters in a class that has them.
+
+### The `xref` map
+
+| Key | Its value | In LaTeX |
+|---|---|---|
+| `figure`, `table`, `equation`, `listing`, `part`, `chapter`, `section` | the settings of that kind (next table) | |
+| any other word, such as `algorithm` | the same, for a kind of your own: divs with that class are numbered like listings | `\DeclareFloatingEnvironment` |
+| `within` | the sections that every kind is numbered within | `\counterwithin` |
+| `css` | `false`: no style of the filter's in HTML | |
+| `top-level-division` | `part`, `chapter` or `section`: what a heading of level 1 is. Pandoc does not tell a filter of its `--top-level-division`: if you use that option, say the same here. | |
+
+The settings of one kind:
+
+| Key | Its value | In LaTeX |
+|---|---|---|
+| `name` | what it is called in captions, and in references if `reference` is not given | `\figurename` |
+| `reference` | what it is called in references | |
+| `within` | the sections that this kind is numbered within, whatever the others are | `\counterwithin` |
+
+A word alone is the name: `algorithm: Algorithm` is
+`algorithm: {name: Algorithm}`.
+
+**`within`** is `part`, `chapter`, `section`, `subsection`, ... or `none`. It can
+be said for every kind, and again for one that is to differ:
+
+```yaml
+xref:
+  within: section     # figures, equations and the rest: 1.1, 1.2, 2.1, ...
+  table:
+    within: none      # but tables through the document: 1, 2, 3, ...
+```
+
 Unless it is given, numbers are as the document class has them: through the
 document, or within chapters in `book`, `report` and other classes that
 pandoc knows to have chapters. For a class that it does not know, say
 `within: chapter`, so that the other formats number as the class does.
+(Theorems have a setting of their own for this, `parent_counter` under
+`amsthm`.)
 
-Pandoc does not tell a filter of its `--top-level-division`: if you use
-that option, say the same here.
+### On and off
 
-`xref: false` turns everything off but theorems.
+| `xref:` | `amsthm:` | What the filter does |
+|---|---|---|
+| none | none | all but theorems, as no theorem is declared |
+| a map, or `true` | none | the same, with those settings |
+| a map, or `true` | a map | everything |
+| none | a map | theorems and nothing else, as pandoc-amsthm |
+| `false` | a map | the same |
 
-## Theorems
-
-With an `amsthm:` map in the metadata, the filter does what
-[pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) 4 does, and takes
-its place: do not run both. A document that has that map and no `xref:` gets
-theorems and nothing else, so the filter can replace `amsthm.lua` in a
-project as it is. `xref: true` adds the rest.
+So the filter can take the place of `amsthm.lua` in a project as it is. Do not
+run both.
 
 ## As wasm
 
@@ -222,7 +302,8 @@ Run it once, and read what it lists. It changes
 
 Two differences to expect: a figure or table with a caption and no id now
 has a number, as in LaTeX, so those after it may move up by one; and names
-are whole words, "Figure 1" for "fig. 1", unless `xref:` says otherwise.
+are whole words, "Figure 1" for "fig. 1", unless `xref:` says otherwise
+(`figure: {reference: fig.}`, and so for `eq.`, `tbl.`, `lst.` and `sec.`).
 
 Pandoc writes the whole document anew, in its own layout. If you keep
 documents formatted, with [panblack](https://github.com/ickc/panblack) for
@@ -257,6 +338,7 @@ pixi run test
 runs `cargo test` and the scripts of `tests/`: `cases.py` compares with the
 output kept beside each document in `tests/cases` and `tests/port` (after a
 change, `--update`, and read the diff), and in `tests/page` for `Page`;
+`guide.py` checks what the guide for LaTeX users says;
 `formats.py` makes PDFs with LaTeX and Typst, HTML, Word, OpenDocument, EPUB
 and plain text of one document, and checks that all say the same; `amsthm.py`
 compares with pandoc-amsthm.
