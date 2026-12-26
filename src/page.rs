@@ -33,13 +33,19 @@
 //!   `data-xref-to` is the id. The name goes before the link, the number into
 //!   it, an equation's in parentheses. With `data-xref-bare` there is no
 //!   name: `number`; or as `\ref` (`ref`: no parentheses) and `\eqref`
-//!   (`eqref`: parentheses) have it.
+//!   (`eqref`: parentheses) have it; or `nameref`, the title.
+//! - **An id with a capital** (`@Fig:a`) has `data-xref-or`, the id it is if
+//!   nothing has the first; the name then has a capital too. The page says on
+//!   the place that it is so, in `data-xref-is`.
+//! - **A title** is a `span.xref-title`, of the closest `[data-xref]` or
+//!   `[data-xref-title]` around it: what has a title and no number. Of a
+//!   heading that is `cited`, and any reference to it gives the title.
 
 use panir::{Attr, Block, Conversion, Ctx, Filter, Inline, Link, Meta, MetaValue, Order, Span};
 
 use crate::kinds::Kinds;
 use crate::number::{Numberer, Output};
-use crate::refs::{Index, Refs, raw_ref};
+use crate::refs::{Index, Refs, raw_ref, uncapitalised};
 use crate::theorems::Theorems;
 use crate::writer::{Sections, Writer};
 use crate::{Quiet, warn};
@@ -113,7 +119,7 @@ impl Page {
     pub fn blocks(&mut self, blocks: &mut Vec<Block>) {
         let _quiet = Quiet::new();
         let done = panir::apply_with(blocks, &mut self.numberer, &self.conversion)
-            .and_then(|()| panir::apply_with(blocks, &mut Cites(&self.refs), &self.conversion));
+            .and_then(|()| panir::apply_with(blocks, &mut Cites(&mut self.refs), &self.conversion));
         if let Err(e) = done {
             warn(e);
         }
@@ -124,7 +130,7 @@ impl Page {
 }
 
 /// The references, each with its text beside it.
-struct Cites<'a>(&'a Refs);
+struct Cites<'a>(&'a mut Refs);
 
 fn span(class: &str, content: Vec<Inline>) -> Inline {
     Span {
@@ -134,9 +140,12 @@ fn span(class: &str, content: Vec<Inline>) -> Inline {
     .into()
 }
 
-/// The place of one reference.
-pub(crate) fn place(id: &str, bare: Option<&str>) -> Inline {
+/// The place of one reference; `capitals`: as [`Refs::meant`] has them.
+pub(crate) fn place(id: &str, bare: Option<&str>, capitals: bool) -> Inline {
     let mut attr = Attr::new("", &["xref-to"], &[("data-xref-to", id)]);
+    if let Some(lower) = uncapitalised(id).filter(|_| capitals) {
+        attr.set("data-xref-or", lower);
+    }
     if let Some(bare) = bare {
         attr.set("data-xref-bare", bare);
     }
@@ -152,6 +161,11 @@ pub(crate) fn place(id: &str, bare: Option<&str>) -> Inline {
         ],
     }
     .into()
+}
+
+/// What a reference may copy.
+pub(crate) fn title(content: Vec<Inline>) -> Inline {
+    span("xref-title", content)
 }
 
 /// The place of a number.
@@ -171,9 +185,9 @@ impl Filter for Cites<'_> {
                 ctx.skip_children();
                 return None;
             }
-            Inline::Cite(cite) => self.0.cite(cite)?,
+            Inline::Cite(cite) => self.0.cite(cite, ctx)?,
             Inline::RawInline(r) if r.format.as_str() == "tex" => match raw_ref(&r.text)? {
-                (kind @ ("ref" | "eqref"), id) => vec![place(id, Some(kind))],
+                (kind @ ("ref" | "eqref" | "nameref"), id) => vec![place(id, Some(kind), false)],
                 _ => return None,
             },
             _ => return None,

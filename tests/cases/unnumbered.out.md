@@ -30,7 +30,6 @@
 Not counted.
 :::
 
-Section [1](#sec:one), Figure [1](#fig:a), Table [1](#tbl:a), Equation ([1](#eq:b)); @sec:none, @fig:none, @fig:l.
-%% [pandoc-xref] warning: a reference to sec:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+Section [1](#sec:one), Figure [1](#fig:a), Table [1](#tbl:a), Equation ([1](#eq:b)); [Not counted](#sec:none), @fig:none, @fig:l.
 %% [pandoc-xref] warning: a reference to fig:none, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
 %% [pandoc-xref] warning: a reference to fig:l, which has no number; LaTeX prints the last number before it, other output leaves it unresolved

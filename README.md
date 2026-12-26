@@ -121,6 +121,17 @@ A reference is a citation of an id:
 | `[@fig:a; @eq:b]` | (Figure 1; Equation (2)) |
 | `Figures [-@fig:a; -@fig:b]` | Figures 1, 2 |
 | `\ref{fig:a}`, `\eqref{eq:b}` | 1, (2) |
+| `\nameref{sec:a}` | the title of the section |
+| `@sec:b`, a heading that is `.unnumbered` | its title |
+
+**Titles.** `\nameref` gives, in every format, the title of a heading, the
+caption of a figure, table or listing (the short one, if there is one), or the
+note of a theorem; without a full stop at the end, and without its notes. An
+equation has no title.
+
+**At the start of a sentence** `@Fig:a` is `@fig:a` with a capital, where the
+names have none (`reference: fig.`): "Fig. 1". An id that is there as it is
+written comes first, so `@Fig:a` is `Fig:a` if something has that id.
 
 An id that is nowhere in the document is left as it was, with a warning: a
 bibliography may have it, or another chapter, if the document is one of
@@ -197,7 +208,7 @@ Run it once, and read what it lists. It changes
 
 - `$$...$$ {#eq:a}` to a span with the id, and figure divs, code blocks with
   a caption and table divs to what is above;
-- `[@fig:a]`, "fig. 1" there, to `@fig:a`; `@Fig:a` too; and
+- `[@fig:a]`, "fig. 1" there, to `@fig:a` (`@Fig:a` is the same in both); and
   `[@fig:a; @fig:b]` to `Figures [-@fig:a; -@fig:b]`;
 - the options `chapters`, `figureTitle`, `figPrefix` and their like to an
   `xref:` map. It warns of those that have nothing in their place, the
@@ -221,6 +232,12 @@ one, format it before and after, and the difference is the porting.
 - Section numbers are those of `--number-sections`. Without it the headings
   have none to match.
 - In Word, the subfigures of a figure are all in one row.
+- A title in LaTeX is what LaTeX's `\nameref` prints: of an `.unnumbered`
+  heading with a footnote, the footnote again; of a heading with emphasis
+  or a formula in it, the full stop at its end; and not the words that have an
+  id of their own. (In beamer, where `\nameref`
+  does not work, the filter writes the title.) Two headings with no number
+  that refer to each other have no end in LaTeX.
 - An id given twice: a reference goes to the first, in LaTeX to the last.
   The filter warns.
 

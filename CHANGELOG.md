@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- A reference to a heading with no number gives its title: `\nameref` in
+  LaTeX, a link with the title in it elsewhere.
+- `\nameref{id}` in the source gives the title of a heading, a caption or the
+  note of a theorem in every format, as `\ref` and `\eqref` give the number.
+- `@Fig:a` is `@fig:a` with the first letter of the name in upper case, for the
+  start of a sentence, unless something has the id `Fig:a`. A document with
+  theorems alone (`amsthm:` and no `xref:`) is as it was. `pandoc-xref-port`
+  leaves `@Fig:a` as it is.
+- For a live preview: `Page` writes `span.xref-title`, `data-xref-title` and
+  `data-xref-or`, which this version's `preview/xref.js` reads.
+
 ## 0.1.1 (2026-12-26)
 
 - A notebook's output kept in all its forms (`--ipynb-output=all`) is left

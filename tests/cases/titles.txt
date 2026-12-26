@@ -1,0 +1,60 @@
+Thanks to all, and x
+
+Numbered, with a stop.[1]
+
+See a link, a span, fig. 1 and Thanks to all, and x
+
+After Before After @sec:before
+
+Before After Before @sec:after
+
+[Figure 1: Its caption. Two sentences.]
+
+[Not counted]
+
+[(a) Left]
+
+[(b) Right]
+
+Figure 2: Both.
+
+  a   b
+  --- ---
+  1   2
+
+  : Table 1: Of a table {#tbl:a}
+
+Do it.
+
+Algorithm 1: Of an algorithm.
+
+a = b  (1)
+
+Theorem 1 (Of Lagrange). See Numbered, with a stop.
+
+Fact (Known). It is.
+
+Theorem 2. No note.
+
+Of it. So. □
+
+- Thanks to all, and x, (Thanks to all, and x), Thanks to all, and x, (see Thanks to all, and x, end)
+- See a link, a span, fig. 1 and Thanks to all, and x
+- After Before @sec:after and Before After @sec:before
+- Thanks to all, and x and Section 1
+- 
+- Thanks to all, and x, Numbered, with a stop
+- Its caption. Two sentences, Not counted, Both, Left
+- Of a table, Of an algorithm
+- Of Lagrange, Known
+- None: , , ,
+
+[Figure 3: In a description: Thanks to all, and x, Its caption. Two sentences]
+
+[1] A note.
+%% [pandoc-xref] warning: a reference to sec:before, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to sec:after, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a reference to sec:thanks, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a \nameref to eq:a, which has no title that the filter knows; other output than LaTeX leaves it out
+%% [pandoc-xref] warning: a \nameref to thm:none, which has no title that the filter knows; other output than LaTeX leaves it out
+%% [pandoc-xref] warning: a \nameref to prf, which has no title that the filter knows; other output than LaTeX leaves it out

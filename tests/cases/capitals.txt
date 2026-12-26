@@ -1,0 +1,15 @@
+[Figure 1: A]
+
+[Figure 2: B]
+
+[Figure 3: C]
+
+a = b  (1)
+
+- Fig. 1, fig. 1
+- (Fig. 1), 1, (see Fig. 1, left)
+- Fig. 1 (and fig. 1)
+- Élément (1)
+- there as it is written: fig. 2, fig. 3
+- @Fig:none, @Knuth
+%% [pandoc-xref] warning: @Fig:none: nothing numbered in this document has this id

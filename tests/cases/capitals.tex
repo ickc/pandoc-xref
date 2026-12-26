@@ -1,0 +1,38 @@
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={A}]{a.png}}
+\caption{A}\label{fig:a}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={B}]{a.png}}
+\caption{B}\label{Fig:b}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={C}]{a.png}}
+\caption{C}\label{fig:b}
+\end{figure}
+
+\begin{equation}\label{eq:a}
+a = b
+\end{equation}
+
+\begin{itemize}
+\tightlist
+\item
+  Fig.~\ref{fig:a}, fig.~\ref{fig:a}
+\item
+  (Fig.~\ref{fig:a}), \ref{fig:a}, (see Fig.~\ref{fig:a}, left)
+\item
+  Fig.~\ref{fig:a} (and fig.~\ref{fig:a})
+\item
+  Élément~\eqref{eq:a}
+\item
+  there as it is written: fig.~\ref{Fig:b}, fig.~\ref{fig:b}
+\item
+  @Fig:none, @Knuth
+\end{itemize}
+%% [pandoc-xref] warning: @Fig:none: nothing numbered in this document has this id

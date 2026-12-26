@@ -39,13 +39,16 @@ sorted(x)
 Sorting.
 :::
 
-# Not counted {.unnumbered}
+# Not *counted*,^[A note.] as @fig:a {#sec:none .unnumbered}
+
+![Without a number](a.png){#fig:none .unnumbered}
 
 ::: {#thm:a .Theorem}
 By @fig:a, [$$c$$]{#eq:c}.
 :::
 
 ::: {#cl:a .Claim}
+[Of *whom*]{.info}
 Shares a counter.
 :::
 
@@ -62,3 +65,5 @@ Without a number.
 \begin{equation} i \end{equation}
 
 Raw TeX: @eq:raw.
+
+Titles: @sec:none, \nameref{fig:none}, \nameref{cl:a}. A capital: @Fig:a, [-@Fig:a].

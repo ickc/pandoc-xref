@@ -1,0 +1,119 @@
+\section*{\texorpdfstring{Thanks to \emph{all}, and \(x\)}{Thanks to all, and x}}\label{sec:thanks}
+\addcontentsline{toc}{section}{Thanks to \emph{all}, and \(x\)}
+
+\section[Numbered, with a stop.]{\texorpdfstring{Numbered, with a stop.\footnote{A note.}}{Numbered, with a stop.}}\label{sec:one}
+
+\section*{\texorpdfstring{See \href{https://example.org}{a link}, \protect\hypertarget{in}{}{a span}, fig.~\ref{fig:a} and \nameref{sec:thanks}}{See a link, a span, fig.~ and }}\label{sec:see}
+\addcontentsline{toc}{section}{See {a link}, , fig.~\ref{fig:a} and \nameref{sec:thanks}}
+
+\section*{\texorpdfstring{After \nameref{sec:before}}{After }}\label{sec:after}
+\addcontentsline{toc}{section}{After \nameref{sec:before}}
+
+\section*{\texorpdfstring{Before \nameref{sec:after}}{Before }}\label{sec:before}
+\addcontentsline{toc}{section}{Before \nameref{sec:after}}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Its caption. Two sentences.}]{a.png}}
+\caption{Its \emph{caption}. Two sentences.}\label{fig:a}
+\end{figure}
+
+\begingroup\captionsetup{labelformat=empty}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Not counted}]{a.png}}
+\caption{Not counted}\label{fig:none}
+\end{figure}
+
+\addtocounter{figure}{-1}\endgroup
+
+\begin{figure}
+\centering
+\begin{subfigure}[t]{0.48\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Left}]{a.png}}
+\caption{Left}\label{fig:l}
+\end{subfigure}%
+\begin{subfigure}[t]{0.48\linewidth}\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Right}]{b.png}}
+\caption{Right}
+\end{subfigure}
+\caption{Both.}\label{fig:rows}
+\end{figure}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Of a table}\label{tbl:a}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+\begin{algorithm}
+
+Do it.
+
+\caption{Of an algorithm.}\label{alg:a}
+
+\end{algorithm}
+
+\begin{equation}\label{eq:a}
+a = b
+\end{equation}
+
+\begin{Theorem}[Of \emph{Lagrange}]\label{thm:a}
+See \nameref{sec:one}.
+\end{Theorem}
+
+\begin{Fact}[Known]\label{fact}
+It is.
+\end{Fact}
+
+\begin{Theorem}\label{thm:none}
+No note.
+\end{Theorem}
+
+\begin{proof}[Of it]\label{prf}
+So.
+\end{proof}
+
+\begin{itemize}
+\tightlist
+\item
+  \nameref{sec:thanks}, (\nameref{sec:thanks}), \nameref{sec:thanks}, (see \nameref{sec:thanks}, end)
+\item
+  \nameref{sec:see}
+\item
+  \nameref{sec:after} and \nameref{sec:before}
+\item
+  \nameref{sec:thanks} and Section~\ref{sec:one}
+\item
+  \ref{sec:thanks}
+\item
+  \nameref{sec:thanks}, \nameref{sec:one}
+\item
+  \nameref{fig:a}, \nameref{fig:none}, \nameref{fig:rows}, \nameref{fig:l}
+\item
+  \nameref{tbl:a}, \nameref{alg:a}
+\item
+  \nameref{thm:a}, \nameref{fact}
+\item
+  None: \nameref{eq:a}, \nameref{thm:none}, \nameref{prf}, \nameref{nowhere}
+\end{itemize}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={In a description: Thanks to all, and x, Its caption. Two sentences}]{a.png}}
+\caption{In a description: \nameref{sec:thanks}, \nameref{fig:a}}
+\end{figure}
+%% [pandoc-xref] warning: a reference to sec:thanks, which has no number; LaTeX prints the last number before it, other output leaves it unresolved
+%% [pandoc-xref] warning: a \nameref to eq:a, which has no title that the filter knows; other output than LaTeX leaves it out
+%% [pandoc-xref] warning: a \nameref to thm:none, which has no title that the filter knows; other output than LaTeX leaves it out
+%% [pandoc-xref] warning: a \nameref to prf, which has no title that the filter knows; other output than LaTeX leaves it out

@@ -31,9 +31,10 @@
 - #link(<fig:a>)[1], (#link(<eq:a>)[1]) and #link(<eq:a>)[1]
 - @knuth and #cite(<knuth>, form: "prose")
 - @fig:a@knuth
-- #cite(<Fig:a>, form: "prose")
+- Figure~#link(<fig:a>)[1]
 - #cite(<fig:none>, form: "prose"), #cite(<fig:none>, form: "prose") and
+- #cite(<Fig:nowhere>, form: "prose")
 - A note.#footnote[In a note, Equation~\(#link(<eq:a>)[1]).]
 %% [pandoc-xref] warning: a citation mixes ids of this document with other keys, and is left to citeproc: [@fig:a; @knuth]
-%% [pandoc-xref] warning: @Fig:a is not an id of this document; @fig:a gives the name and the number (see https://ickc.github.io/pandoc-amsthm/porting.html)
 %% [pandoc-xref] warning: @fig:none: nothing numbered in this document has this id
+%% [pandoc-xref] warning: @Fig:nowhere: nothing numbered in this document has this id

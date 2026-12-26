@@ -7,6 +7,7 @@ use panir::{
     Attr, Citation, CitationMode, Cite, Ctx, Filter, Inline, Link, Order, Target, stringify,
 };
 
+use crate::kinds::capitalised;
 use crate::theorems::PORTING_GUIDE;
 use crate::warn;
 
@@ -28,6 +29,10 @@ pub(crate) struct Index {
     pub unnumbered: HashMap<String, String>,
     /// By id, the id of what it is part of, where only that is in the output.
     pub part_of: HashMap<String, String>,
+    /// By id, what a heading says, a caption, or the note of a theorem.
+    titles: HashMap<String, Vec<Inline>>,
+    /// The headings with no number, which a citation calls by their titles.
+    by_title: BTreeSet<String>,
     /// The ids of more than one thing.
     repeated: BTreeSet<String>,
 }
@@ -49,6 +54,55 @@ impl Index {
             self.unnumbered.insert(id.into(), name.into());
         }
     }
+
+    /// (of an id that is there twice, the first, as for its number)
+    pub fn insert_title(&mut self, id: &str, title: &[Inline]) {
+        if !id.is_empty() && !title.is_empty() && !self.titles.contains_key(id) {
+            self.titles.insert(id.into(), title.to_vec());
+        }
+    }
+
+    pub fn insert_unnumbered_heading(&mut self, id: &str, name: &str) {
+        self.insert_unnumbered(id, name);
+        self.by_title.insert(id.into());
+    }
+
+    fn has(&self, id: &str) -> bool {
+        self.entries.contains_key(id) || self.unnumbered.contains_key(id)
+    }
+
+    /// Whether a citation of it gives its title.
+    fn goes_by_title(&self, id: &str) -> bool {
+        !self.entries.contains_key(id) && self.by_title.contains(id) && self.titles.contains_key(id)
+    }
+}
+
+/// An id with its first letter in lower case, if it is not.
+pub(crate) fn uncapitalised(id: &str) -> Option<String> {
+    let first = id.chars().next().filter(|c| c.is_uppercase())?;
+    Some(first.to_lowercase().collect::<String>() + &id[first.len_utf8()..])
+}
+
+/// Leaves of a title, its references replaced, what can be in a link in
+/// another place: no notes, no links, no ids. A reference still there is to
+/// the title itself, through another, and becomes its text.
+struct Bare<'a>(&'a Index);
+
+impl Filter for Bare<'_> {
+    fn inline(&mut self, x: &mut Inline, _: &mut Ctx) -> Option<Vec<Inline>> {
+        match x {
+            Inline::Note(_) => return Some(vec![]),
+            Inline::Link(link) => return Some(std::mem::take(&mut link.content)),
+            Inline::Cite(cite) if cite.citations.iter().any(|c| self.0.has(&c.id)) => {
+                return Some(std::mem::take(&mut cite.content));
+            }
+            Inline::Span(e) => e.attr.identifier = Default::default(),
+            Inline::Code(e) => e.attr.identifier = Default::default(),
+            Inline::Image(e) => e.attr.identifier = Default::default(),
+            _ => {}
+        }
+        None
+    }
 }
 
 /// `\ref{id}`: the command and its argument (any command, its argument up to
@@ -65,6 +119,8 @@ pub(crate) fn raw_ref(text: &str) -> Option<(&str, &str)> {
 pub(crate) struct Refs {
     pub index: Index,
     pub latex: bool,
+    /// Beamer, where `\nameref` finds no titles.
+    pub beamer: bool,
     /// Whether figures and the like are ours, not only theorems.
     pub all_kinds: bool,
     /// For a page that counts: places, and any id may be there.
@@ -92,6 +148,7 @@ impl Refs {
         Refs {
             index,
             latex,
+            beamer: false,
             all_kinds,
             page: false,
             warned: BTreeSet::new(),
@@ -99,10 +156,52 @@ impl Refs {
         }
     }
 
+    /// The id that a citation means, and whether its name is to have a
+    /// capital: `@Fig:a`, at the start of a sentence, is `fig:a` where
+    /// nothing has the id `Fig:a`.
+    fn meant(&self, id: &str) -> (String, bool) {
+        match uncapitalised(id) {
+            Some(lower) if self.all_kinds && !self.index.has(id) && self.index.has(&lower) => {
+                (lower, true)
+            }
+            _ => (id.into(), false),
+        }
+    }
+
+    /// Whether a citation of it is a reference.
     fn known(&self, id: &str) -> bool {
+        let (id, _) = self.meant(id);
         self.page
-            || self.index.entries.contains_key(id)
-            || (self.latex && self.index.unnumbered.contains_key(id))
+            || self.index.entries.contains_key(&id)
+            || self.index.goes_by_title(&id)
+            || (self.latex && self.index.unnumbered.contains_key(&id))
+    }
+
+    /// The title, a link to the thing; in LaTeX `\nameref`. None if it has
+    /// none.
+    fn title(&mut self, id: &str, ctx: &mut Ctx) -> Option<Vec<Inline>> {
+        // (out of the index meanwhile, for two that refer to each other)
+        let (key, kept) = self.index.titles.remove_entry(id)?;
+        if self.latex && !self.beamer {
+            self.index.titles.insert(key, kept);
+            return Some(vec![Inline::raw("latex", format!("\\nameref{{{id}}}"))]);
+        }
+        let mut title = kept.clone();
+        ctx.apply(&mut title, self)?;
+        ctx.apply(&mut title, &mut Bare(&self.index))?;
+        self.index.titles.insert(key, kept);
+        // (as \nameref does)
+        if let Some(Inline::Str(last)) = title.last_mut()
+            && let Some(rest) = last.strip_suffix('.')
+        {
+            *last = rest.into();
+        }
+        let link = Link {
+            attr: Attr::default(),
+            content: title,
+            target: Target::new(&format!("#{id}"), ""),
+        };
+        Some(vec![link.into()])
     }
 
     /// The number, a link to the thing; in LaTeX `\ref`, or `\eqref`.
@@ -125,28 +224,37 @@ impl Refs {
     }
 
     /// One thing: its number, after its name unless the citation has a `-`.
-    fn one(&self, c: &Citation) -> Vec<Inline> {
+    /// Or its title, if it is a heading without a number.
+    fn one(&mut self, c: &Citation, ctx: &mut Ctx) -> Option<Vec<Inline>> {
         if self.page {
             let bare = c.mode == CitationMode::SuppressAuthor;
-            return vec![crate::page::place(&c.id, bare.then_some("number"))];
+            let place = crate::page::place(&c.id, bare.then_some("number"), self.all_kinds);
+            return Some(vec![place]);
         }
-        let (name, parentheses) = match self.index.entries.get(c.id.as_str()) {
+        let (id, capital) = self.meant(&c.id);
+        if self.index.goes_by_title(&id) {
+            return self.title(&id, ctx);
+        }
+        let (name, parentheses) = match self.index.entries.get(&id) {
             Some(e) => (e.name.as_str(), e.parentheses),
-            None => (self.index.unnumbered[c.id.as_str()].as_str(), false),
+            None => (self.index.unnumbered[&id].as_str(), false),
         };
-        let number = self.number(&c.id, parentheses);
+        let number = self.number(&id, parentheses);
         if c.mode == CitationMode::SuppressAuthor || name.is_empty() {
-            return number;
+            return Some(number);
         }
-        let mut out = panir::inlines(name);
+        let mut out = match capital {
+            true => panir::inlines(&capitalised(name)),
+            false => panir::inlines(name),
+        };
         out.push("\u{a0}".into());
         out.extend(number);
-        out
+        Some(out)
     }
 
     /// A citation of numbered things only: `@a` in the sentence, `[@a; @b]`
     /// in parentheses, without them if every name is left out.
-    pub fn cite(&self, cite: &Cite) -> Option<Vec<Inline>> {
+    pub fn cite(&mut self, cite: &Cite, ctx: &mut Ctx) -> Option<Vec<Inline>> {
         if cite.citations.is_empty() || !cite.citations.iter().all(|c| self.known(&c.id)) {
             return None;
         }
@@ -155,7 +263,7 @@ impl Refs {
         for (i, c) in cite.citations.iter().enumerate() {
             if i == 0 && c.mode == CitationMode::AuthorInText {
                 // in the sentence; what follows in brackets is in parentheses
-                out = self.one(c);
+                out = self.one(c, ctx)?;
                 if !c.suffix.is_empty() {
                     rest.push(c.suffix.clone());
                 }
@@ -165,7 +273,7 @@ impl Refs {
             if !part.is_empty() {
                 part.push(Inline::Space);
             }
-            part.extend(self.one(c));
+            part.extend(self.one(c, ctx)?);
             part.extend(c.suffix.iter().cloned());
             rest.push(part);
         }
@@ -200,13 +308,17 @@ impl Refs {
         }
     }
 
-    /// What will not resolve: something with no number, v3's `@A` for `@a`,
-    /// an id that is nowhere but reads like one of ours, a mixed citation.
+    /// What will not resolve: something with no number or no title, v3's `@A`
+    /// for `@a`, an id that is nowhere but reads like one of ours, a mixed citation.
     fn check(&mut self, x: &Inline) {
+        let mut nameref = false;
         let ids: Vec<String> = match x {
-            Inline::Cite(cite) => cite.citations.iter().map(|c| c.id.to_string()).collect(),
+            Inline::Cite(cite) => cite.citations.iter().map(|c| self.meant(&c.id).0).collect(),
             Inline::RawInline(r) if r.format.as_str() == "tex" => match raw_ref(&r.text) {
-                Some(("ref" | "eqref", id)) => vec![id.into()],
+                Some((command @ ("ref" | "eqref" | "nameref"), id)) => {
+                    nameref = command == "nameref";
+                    vec![id.into()]
+                }
                 _ => return,
             },
             _ => return,
@@ -214,6 +326,13 @@ impl Refs {
         let is_cite = matches!(x, Inline::Cite(_));
         let (mut ours, mut others) = (false, false);
         for id in &ids {
+            if nameref && self.index.has(id) && !self.index.titles.contains_key(id) {
+                self.warn_once(
+                    id,
+                    format!("a \\nameref to {id}, which has no title that the filter knows; other output than LaTeX leaves it out"),
+                );
+                continue;
+            }
             if self.index.entries.contains_key(id) {
                 ours = true;
                 if self.index.repeated.contains(id) {
@@ -226,6 +345,9 @@ impl Refs {
             }
             if self.index.unnumbered.contains_key(id) {
                 ours = true;
+                if nameref || (is_cite && self.index.goes_by_title(id)) {
+                    continue;
+                }
                 self.warn_once(
                     id,
                     format!("a reference to {id}, which has no number; LaTeX prints the last number before it, other output leaves it unresolved"),
@@ -236,23 +358,18 @@ impl Refs {
             if !is_cite {
                 continue;
             }
-            let lower = {
-                let mut chars = id.chars();
-                chars
-                    .next()
-                    .map(|c| c.to_ascii_lowercase().to_string() + chars.as_str())
-                    .unwrap_or_default()
-            };
-            if lower != *id
-                && (self.index.entries.contains_key(&lower)
-                    || self.index.unnumbered.contains_key(&lower))
+            // (in a document of theorems alone, which is as pandoc-amsthm has it)
+            if let Some(lower) = uncapitalised(id)
+                && self.index.has(&lower)
             {
                 self.warn_once(
                     id,
                     format!("@{id} is not an id of this document; @{lower} gives the name and the number (see {PORTING_GUIDE})"),
                 );
             } else if self.all_kinds
-                && id
+                && uncapitalised(id)
+                    .as_deref()
+                    .unwrap_or(id)
                     .split_once(':')
                     .is_some_and(|(prefix, _)| self.prefixes.contains(prefix))
             {
@@ -293,15 +410,16 @@ impl Filter for Refs {
         }
         self.check(x);
         match x {
-            Inline::Cite(cite) => self.cite(cite),
-            Inline::RawInline(r) if !self.latex && r.format.as_str() == "tex" => {
-                match raw_ref(&r.text) {
-                    Some((kind @ ("ref" | "eqref"), id)) if self.known(id) => {
-                        Some(self.number(id, kind == "eqref"))
-                    }
-                    _ => None,
+            Inline::Cite(cite) => self.cite(cite, ctx),
+            Inline::RawInline(r) if r.format.as_str() == "tex" => match raw_ref(&r.text)? {
+                (kind @ ("ref" | "eqref"), id)
+                    if !self.latex && self.index.entries.contains_key(id) =>
+                {
+                    Some(self.number(id, kind == "eqref"))
                 }
-            }
+                ("nameref", id) => self.title(id, ctx),
+                _ => None,
+            },
             _ => None,
         }
     }

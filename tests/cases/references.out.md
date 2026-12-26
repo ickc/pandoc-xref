@@ -21,11 +21,12 @@
 - [1](#fig:a), ([1](#eq:a)) and [1](#eq:a)
 - [@knuth] and @knuth
 - [@fig:a; @knuth]
-- @Fig:a
+- Figure [1](#fig:a)
 - @fig:none, @fig:none and `\ref{fig:none}`{=tex}
+- @Fig:nowhere
 - A note.[^1]
 
 [^1]: In a note, Equation ([1](#eq:a)).
 %% [pandoc-xref] warning: a citation mixes ids of this document with other keys, and is left to citeproc: [@fig:a; @knuth]
-%% [pandoc-xref] warning: @Fig:a is not an id of this document; @fig:a gives the name and the number (see https://ickc.github.io/pandoc-amsthm/porting.html)
 %% [pandoc-xref] warning: @fig:none: nothing numbered in this document has this id
+%% [pandoc-xref] warning: @Fig:nowhere: nothing numbered in this document has this id
