@@ -42,13 +42,7 @@ Markdown, in the metadata at the top of the document. These are the recommended
 settings, to copy as they are:
 
 ```yaml
-xref:
-  figure: {reference: figure}
-  table: {reference: table}
-  equation: {reference: equation}
-  listing: {reference: listing}
-  section: {reference: section}
-  chapter: {reference: chapter}
+xref: true
 amsthm:
   plain:
     - Theorem:
@@ -63,9 +57,8 @@ amsthm:
 ```
 
 `amsthm` declares the theorems: a style, the names in it, and under a name those
-that share its counter. `xref` is for the rest, and here says only that a
-reference in a sentence is in lower case, "figure 1", as cleveref's `\cref` has
-it. A caption still says "Figure 1".
+that share its counter. `xref: true` is for the rest, which needs no
+declaring. For settings, a map takes the place of `true`.
 
 # Sections
 
@@ -264,17 +257,16 @@ number, brackets are parentheses, and `-` leaves the name out:
 
 | LaTeX | Markdown | Gives |
 | ----- | -------- | ----- |
-| `figure~\ref{fig:fit}`, `\cref{fig:fit}` | `@fig:fit` | figure 1 |
-| `Figure~\ref{fig:fit}`, `\Cref{fig:fit}` | `@Fig:fit` | Figure 1 |
-| `(figure~\ref{fig:fit})` | `[@fig:fit]` | (figure 1) |
-| `(see figure~\ref{fig:fit}, left)` | `[see @fig:fit, left]` | (see figure 1, left) |
-| `figure~\ref{fig:before}` | `@fig:before` | figure 2a |
-| `figures~\ref{fig:fit} and~\ref{fig:both}` | `figures [-@fig:fit] and [-@fig:both]` | figures 1 and 2 |
+| `Figure~\ref{fig:fit}`, `\autoref{fig:fit}` | `@fig:fit` | Figure 1 |
+| `(Figure~\ref{fig:fit})` | `[@fig:fit]` | (Figure 1) |
+| `(see Figure~\ref{fig:fit}, left)` | `[see @fig:fit, left]` | (see Figure 1, left) |
+| `Figure~\ref{fig:before}` | `@fig:before` | Figure 2a |
+| `Figures~\ref{fig:fit} and~\ref{fig:both}` | `Figures [-@fig:fit] and [-@fig:both]` | Figures 1 and 2 |
 | `\ref{fig:fit}` | `\ref{fig:fit}` | 1 |
-| `equation~\eqref{eq:energy}` | `@eq:energy` | equation (1) |
+| `Equation~\eqref{eq:energy}` | `@eq:energy` | Equation (1) |
 | `\eqref{eq:energy}` | `\eqref{eq:energy}` | (1) |
 | `Theorem~\ref{thm:euler}` | `@thm:euler` | Theorem 1 |
-| `section~\ref{sec:method}` | `@sec:method` | section 1 |
+| `Section~\ref{sec:method}` | `@sec:method` | Section 1 |
 | `\nameref{sec:method}` | `\nameref{sec:method}` | Method |
 | `\nameref{sec:thanks}` | `@sec:thanks` | Thanks |
 
@@ -282,19 +274,35 @@ The name comes from what the label is on, not from the `fig:` in it. A theorem's
 is as it was declared. `@knuth` and `[@knuth]`, of a bibliography, are
 `\textcite` and `\parencite`, and are pandoc's, not this filter's.
 
+For lower case in the middle of a sentence, as cleveref's `\cref` has it, say so of
+each kind in the metadata, in place of `xref: true`:
+
+```yaml
+xref:
+  figure: {reference: figure}
+  table: {reference: table}
+  equation: {reference: equation}
+  listing: {reference: listing}
+  section: {reference: section}
+  chapter: {reference: chapter}
+```
+
+`@fig:fit` is then `\cref{fig:fit}`, "figure 1", and `@Fig:fit` is
+`\Cref{fig:fit}`, "Figure 1".
+
 # Counters and names
 
 | In LaTeX's preamble | Under `xref` in the metadata |
 | ------------------- | ---------------------------- |
-| `\counterwithin{equation}{section}` | `equation: {reference: equation, within: section}` |
+| `\counterwithin{equation}{section}` | `equation: {within: section}` |
 | the same for every counter | `within: section` |
-| `\counterwithout{figure}{chapter}` | `figure: {reference: figure, within: none}` |
-| `\renewcommand{\figurename}{Fig.}` | `figure: {name: Fig., reference: fig.}` |
+| `\counterwithout{figure}{chapter}` | `figure: {within: none}` |
+| `\renewcommand{\figurename}{Fig.}` | `figure: {name: Fig.}` |
 
 # What has no counterpart
 
-- `\pageref`, and ranges of references: write "figures 1 to 3" as
-  `figures [-@fig:a] to [-@fig:c]`.
+- `\pageref`, and ranges of references: write "Figures 1 to 3" as
+  `Figures [-@fig:a] to [-@fig:c]`.
 - `\listoffigures` and `\listoftables`: pandoc's `lof: true` and `lot: true`, in
   LaTeX alone.
 - `\appendix`: in LaTeX alone.
