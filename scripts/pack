@@ -26,7 +26,7 @@ noarch)
     cp preview/xref.js preview/xref.css "$filters/pandoc-xref.preview/"
     ;;
 *)
-    triple= exe=
+    triple='' exe=''
     case $platform in
     # one file for any Linux
     linux-64) triple=x86_64-unknown-linux-musl ;;
