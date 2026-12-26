@@ -1,0 +1,6 @@
+$-- What the filter adds to the preamble, and the body, without pandoc's own
+$-- template (example-source.lua).
+$for(header-includes)$
+$header-includes$
+$endfor$
+$body$

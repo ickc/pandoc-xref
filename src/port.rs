@@ -111,11 +111,12 @@ fn has_prefix(id: &str, prefix: &str) -> bool {
 /// The document, its syntax changed; run it once.
 pub fn port(doc: &mut Pandoc) -> Result<(), FilterError> {
     let conversion = Conversion::default();
-    let names = port_meta(&mut doc.meta);
+    let (names, plurals) = port_meta(&mut doc.meta);
     let mut found = Found::default();
     panir::apply_with(&mut doc.blocks, &mut found, &conversion)?;
     let mut port = Port {
         names,
+        plurals,
         others: found.0,
         ours: false,
         listed: BTreeSet::new(),
@@ -129,10 +130,10 @@ pub fn port(doc: &mut Pandoc) -> Result<(), FilterError> {
 }
 
 /// pandoc-crossref's options to the `xref:` map; and the names that
-/// references are to have, where not the usual ones.
-fn port_meta(meta: &mut Meta) -> HashMap<&'static str, String> {
+/// references are to have, where not the usual ones, one and several.
+fn port_meta(meta: &mut Meta) -> (Names, Names) {
     let mut kinds: BTreeMap<&'static str, Meta> = BTreeMap::new();
-    let mut names = HashMap::new();
+    let (mut names, mut plurals) = (Names::new(), Names::new());
     for (options, setting) in [(&TITLES[..], "name"), (&REFERENCES[..], "reference")] {
         for (key, kind) in options {
             let Some(value) = meta.remove(*key) else {
@@ -144,6 +145,9 @@ fn port_meta(meta: &mut Meta) -> HashMap<&'static str, String> {
             };
             if setting == "reference" {
                 names.insert(*kind, name.clone());
+                if let Some(plural) = items(&value).get(1) {
+                    plurals.insert(*kind, stringify(plural));
+                }
             }
             kinds
                 .entry(kind)
@@ -171,7 +175,7 @@ fn port_meta(meta: &mut Meta) -> HashMap<&'static str, String> {
     if !map.is_empty() {
         meta.insert("xref".into(), MetaValue::MetaMap(MetaFields(map.0)));
     }
-    names
+    (names, plurals)
 }
 
 /// The ids that look like pandoc-crossref's and are not: an equation's or a
@@ -192,8 +196,13 @@ impl Filter for Found {
     }
 }
 
+/// By kind.
+type Names = HashMap<&'static str, String>;
+
 struct Port {
-    names: HashMap<&'static str, String>,
+    names: Names,
+    /// The names for several, that the document has.
+    plurals: Names,
     others: BTreeSet<String>,
     /// Whether the document has anything for the filter but theorems.
     ours: bool,
@@ -476,8 +485,13 @@ impl Port {
             if cite.citations[0].mode == CitationMode::SuppressAuthor {
                 return Some(vec![numbers.into()]);
             }
-            let name = self.name(kind, &cite.citations[0].id);
-            let mut out = panir::inlines(&format!("{name}s"));
+            let id = &cite.citations[0].id;
+            let names = match self.plurals.get(kind) {
+                Some(plural) if uncapitalised(id).is_none() => plural.clone(),
+                Some(plural) => capitalised(plural),
+                None => format!("{}s", self.name(kind, id)),
+            };
+            let mut out = panir::inlines(&names);
             out.extend([Inline::Space, numbers.into()]);
             return Some(out);
         }
