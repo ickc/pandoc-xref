@@ -401,8 +401,6 @@ pub(crate) struct Theorems {
     theorem_counters: HashMap<String, i64>,
     /// An info attribute with markup, once a document.
     warned_info: bool,
-    /// For a page that counts: places, not numbers.
-    page: bool,
 }
 
 /// The name a metadata key stands for: a value is markdown, so
@@ -703,7 +701,6 @@ fn read_options(meta: &Meta, writer: &Writer) -> Result<Theorems, String> {
         counter_depth,
         ignored_headings,
         header_counters,
-        page: false,
         theorem_counters: HashMap::new(),
         warned_info: false,
     })
@@ -841,20 +838,17 @@ impl Theorems {
         match number.clone() {
             // \swappedhead: the number first, in the heading font, then a tie
             Some(n) if self.swapnumbers => {
-                runs.insert(0, (vec![self.shown(n), "\u{a0}".into()], head.clone()))
+                runs.insert(0, (vec![n.into(), "\u{a0}".into()], head.clone()))
             }
             Some(n) => runs.push((
-                vec![Inline::Space, self.shown(n)],
+                vec![Inline::Space, n.into()],
                 head.iter().copied().filter(|&f| f == Font::Bold).collect(),
             )),
             None => {}
         }
         if let Some(note) = note {
             let mut run = vec![Inline::Space, "(".into()];
-            match self.page {
-                true => run.push(crate::page::title(note)),
-                false => run.extend(note),
-            }
+            run.extend(note);
             run.push(")".into());
             runs.push((run, vec![]));
         }
@@ -1256,49 +1250,6 @@ impl Theorems {
             add_header_include(meta, Block::raw("html", CSS), false);
         }
         Ok(options)
-    }
-
-    /// For a page that counts (page.rs).
-    pub(crate) fn for_page(mut self) -> Self {
-        self.page = true;
-        self
-    }
-
-    /// A number in a heading, or the place for it.
-    fn shown(&self, number: String) -> Inline {
-        match self.page {
-            true => crate::page::number(),
-            false => number.into(),
-        }
-    }
-
-    /// What a page counts an environment with, and within which levels;
-    /// none if it has no number.
-    pub(crate) fn counter(&self, div: &Div) -> Option<(String, String)> {
-        let theorem = &self.theorems[self.find(&div.attr.classes, false)?];
-        if theorem.proof || !theorem.numbered {
-            return None;
-        }
-        let name = theorem.counter_name();
-        let counter = self.counters.get(name).copied().unwrap_or_default();
-        let levels: Vec<String> = (counter.first..=counter.depth.floor() as i64)
-            .map(|level| match Some(level) == self.part_level {
-                true => format!("R{level}"),
-                false => level.to_string(),
-            })
-            .collect();
-        Some((format!("theorem {name}"), levels.join(" ")))
-    }
-
-    /// How a page is to count a heading for the environments, where not as
-    /// any other.
-    pub(crate) fn heading_as(&self, h: &panir::Header) -> Option<&'static str> {
-        if h.level as f64 > self.numbered_depth
-            || self.ignored_headings.contains(&stringify(&h.content))
-        {
-            return Some("skip");
-        }
-        (Some(h.level) == self.part_level).then_some("part")
     }
 
     /// Whether a div is an environment.

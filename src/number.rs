@@ -19,8 +19,6 @@ pub(crate) enum Output {
     Latex,
     Html,
     Typst,
-    /// HTML for a page that counts (page.rs).
-    Page,
     /// Text, whose writer in pandoc shows no caption of a figure but an
     /// image's: as pandoc has it.
     Plain,
@@ -67,27 +65,6 @@ impl Filter for Numberer {
 
     fn block(&mut self, x: &mut Block, ctx: &mut Ctx) -> Option<Vec<Block>> {
         match x {
-            Block::Header(h) if self.output == Output::Page => {
-                if self.kinds.is_some() {
-                    h.content = vec![crate::page::title(std::mem::take(&mut h.content))];
-                }
-                if h.attr.has_class("unnumbered") {
-                    if self.kinds.is_some() {
-                        h.attr.set("data-xref-title", "cited");
-                    }
-                    return None;
-                }
-                // (the level too: HTML has a paragraph for a heading of level
-                // 7, and may put a heading's attributes on a section)
-                h.attr.set("data-xref", format!("section {}", h.level));
-                if let Some(kinds) = &self.kinds {
-                    h.attr.set("data-xref-name", kinds.heading_name(h.level));
-                }
-                if let Some(how) = self.theorems.as_ref().and_then(|t| t.heading_as(h)) {
-                    h.attr.set("data-xref-theorems", how);
-                }
-                None
-            }
             Block::Header(h) if self.in_body => {
                 if let Some(theorems) = &mut self.theorems {
                     theorems.heading(h);
@@ -134,14 +111,10 @@ impl Filter for Numberer {
                 }
                 let class = "table";
                 let unnumbered = take_unnumbered(&mut t.attr);
-                self.title(&t.attr.identifier, &mut t.caption);
+                self.title(&t.attr.identifier, &t.caption);
                 let number = self.number(class, &t.attr.identifier, unnumbered);
                 if self.output != Output::Latex {
-                    if number.is_none() {
-                        self.mark_title(&mut t.attr);
-                    }
                     if let Some(n) = number {
-                        self.mark(&mut t.attr, class);
                         self.label(&mut t.caption, class, &n);
                     }
                     return None;
@@ -172,7 +145,7 @@ impl Filter for Numberer {
                     ctx.skip_children();
                     return Some(vec![equation]);
                 }
-                if matches!(self.output, Output::Latex | Output::Page) {
+                if self.output == Output::Latex {
                     m.text = unnumbered_display(&m.text)?.into();
                 }
                 None
@@ -196,22 +169,8 @@ impl Numberer {
         if let Some(theorems) = &mut self.theorems
             && theorems.has(d)
         {
-            if self.output == Output::Page
-                && let Some((counter, levels)) = theorems.counter(d)
-            {
-                let ((_, name, ..), _) = theorems.block(d, latex, ctx)?;
-                d.attr.set("data-xref", counter);
-                d.attr.set("data-xref-name", name);
-                if !levels.is_empty() {
-                    d.attr.set("data-xref-in", levels);
-                }
-                return None;
-            }
             let ((id, name, number, note), block) = theorems.block(d, latex, ctx)?;
             self.index.insert_title(&id, &note);
-            if number.is_none() {
-                self.mark_title(&mut d.attr);
-            }
             match number {
                 Some(n) => self.index.insert(
                     &id,
@@ -276,66 +235,13 @@ impl Numberer {
     }
 
     /// What `\nameref` gives of a caption: the short one, if there is one.
-    fn title(&mut self, id: &str, caption: &mut Caption) {
+    fn title(&mut self, id: &str, caption: &Caption) {
         match &caption.short {
             Some(short) => self.index.insert_title(id, short),
             None => self
                 .index
                 .insert_title(id, &flatten(caption.content.clone())),
         }
-        if self.output == Output::Page
-            && let Some(first) = caption.content.first_mut().and_then(Block::inlines_mut)
-            && !first.is_empty()
-        {
-            *first = vec![crate::page::title(std::mem::take(first))];
-        }
-    }
-
-    /// For a page that counts, something with a title and no number.
-    fn mark_title(&self, attr: &mut Attr) {
-        if self.output == Output::Page && !attr.identifier.is_empty() {
-            attr.set("data-xref-title", "");
-        }
-    }
-
-    /// For a page that counts, what it counts.
-    fn mark(&self, attr: &mut Attr, class: &str) {
-        let Some(kinds) = self.kinds.as_ref().filter(|_| self.output == Output::Page) else {
-            return;
-        };
-        attr.set("data-xref", class);
-        attr.set("data-xref-name", kinds.names(class).1);
-        let levels = kinds.levels(class);
-        if !levels.is_empty() {
-            attr.set("data-xref-in", levels);
-        }
-    }
-
-    /// For a page that counts, an equation in LaTeX, and an element for each
-    /// of its ids.
-    fn page_equation(&self, mut attr: Attr, label: &str, ids: &[String], math: String) -> Inline {
-        let mut inner = display(math);
-        for id in ids.iter().filter(|id| *id != attr.identifier.as_str()) {
-            let mut attr = Attr::new(id, &[], &[]);
-            self.mark(&mut attr, "equation");
-            if id != label && !label.is_empty() {
-                attr.set("data-xref-label", label);
-            }
-            inner = Span {
-                attr,
-                content: vec![inner],
-            }
-            .into();
-        }
-        if attr.identifier.is_empty() && !ids.is_empty() {
-            return inner;
-        }
-        self.mark(&mut attr, "equation");
-        Span {
-            attr,
-            content: vec![inner],
-        }
-        .into()
     }
 
     /// `Figure 1: ` before a caption.
@@ -345,10 +251,7 @@ impl Numberer {
         if !label.is_empty() {
             label.push("\u{a0}".into());
         }
-        match self.output {
-            Output::Page => label.extend([crate::page::number(), ":".into()]),
-            _ => label.push(format!("{number}:").into()),
-        }
+        label.push(format!("{number}:").into());
         lead(caption, label);
     }
 
@@ -383,14 +286,9 @@ impl Numberer {
         let number = if is_blank(&figure.caption) {
             None
         } else {
-            self.title(&figure.attr.identifier, &mut figure.caption);
+            self.title(&figure.attr.identifier, &figure.caption);
             self.number(class, &figure.attr.identifier, unnumbered)
         };
-
-        match number {
-            Some(_) => self.mark(&mut figure.attr, class),
-            None => self.mark_title(&mut figure.attr),
-        }
 
         // what is in it, its images as subfigures
         let nested = figure.content.iter().any(|b| matches!(b, Block::Figure(_)));
@@ -459,14 +357,7 @@ impl Numberer {
         let Some(kinds) = &self.kinds else { return };
         let name = kinds.names("figure").1.to_string();
         let id = figure.attr.identifier.to_string();
-        self.title(&id, &mut figure.caption);
-        if number.is_none() {
-            self.mark_title(&mut figure.attr);
-        } else if self.output == Output::Page {
-            figure.attr.set("data-xref", "figure");
-            figure.attr.set("data-xref-name", name.as_str());
-            figure.attr.set("data-xref-sub", letter);
-        }
+        self.title(&id, &figure.caption);
         match number {
             Some(n) => self.index.insert(
                 &id,
@@ -589,7 +480,7 @@ impl Numberer {
                 }
                 vec![Block::Para(xs)]
             }
-            Output::Html | Output::Page if count > 1 || row.iter().any(|p| p.numbered) => {
+            Output::Html if count > 1 || row.iter().any(|p| p.numbered) => {
                 self.styled = true;
                 let figures = row
                     .into_iter()
@@ -654,9 +545,6 @@ impl Numberer {
             || environment(text)?.0.ends_with('*')
         {
             return None;
-        }
-        if take_labels(text).1.is_empty() && self.output == Output::Page {
-            return Some(self.page_equation(Attr::default(), "", &[], text.trim().into()));
         }
         self.labelled(text, true)
     }
@@ -739,18 +627,9 @@ impl Numberer {
             }
             out.push(format!("{}\\qquad({text})", without.trim_end()));
         }
-        if latex || self.output == Output::Page {
+        if latex {
             let rows = rows.join("\\\\");
-            let math = format!("\\begin{{{name}}}{rows}\\end{{{name}}}");
-            return Some(match latex {
-                true => display(math),
-                false => {
-                    // (the rows with a number)
-                    let mut ids = labels;
-                    ids.retain(|id| !self.index.unnumbered.contains_key(id));
-                    self.page_equation(Attr::default(), "", &ids, math)
-                }
-            });
+            return Some(display(format!("\\begin{{{name}}}{rows}\\end{{{name}}}")));
         }
         let rows = out.join(" \\\\");
         let math = one_number(&format!("\\begin{{{name}}}{rows}\\end{{{name}}}"));
@@ -817,13 +696,6 @@ impl Numberer {
             self.index.insert(id, entry);
         }
         Some(match self.output {
-            Output::Page => {
-                let math = format!(
-                    "\\begin{{equation}}\\label{{{id}}}\n{}\n\\end{{equation}}",
-                    one_number(&math).trim()
-                );
-                self.page_equation(attr, &id, &ids, math)
-            }
             Output::Latex => {
                 let math = one_number(&math);
                 Inline::raw(

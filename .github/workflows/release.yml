@@ -1,5 +1,5 @@
 # Release pandoc-xref when a tag vVERSION is pushed (RELEASING.md): CI, the
-# programs for six platforms, the filter as wasm with the preview's files, and
+# programs for six platforms, the filter as wasm, and
 # a GitHub release of them with their SHA256SUMS.
 #
 # Run by hand, it is a rehearsal: everything is built and nothing published.

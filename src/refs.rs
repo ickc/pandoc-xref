@@ -123,8 +123,6 @@ pub(crate) struct Refs {
     pub beamer: bool,
     /// Whether figures and the like are ours, not only theorems.
     pub all_kinds: bool,
-    /// For a page that counts: places, and any id may be there.
-    pub page: bool,
     /// How many titles we are in, each in the one before.
     within: usize,
     /// The ids warned about.
@@ -152,7 +150,6 @@ impl Refs {
             latex,
             beamer: false,
             all_kinds,
-            page: false,
             within: 0,
             warned: BTreeSet::new(),
             prefixes,
@@ -174,8 +171,7 @@ impl Refs {
     /// Whether a citation of it is a reference.
     fn known(&self, id: &str) -> bool {
         let (id, _) = self.meant(id);
-        self.page
-            || self.index.entries.contains_key(&id)
+        self.index.entries.contains_key(&id)
             || self.index.goes_by_title(&id)
             || (self.latex && self.index.unnumbered.contains_key(&id))
     }
@@ -234,11 +230,6 @@ impl Refs {
     /// One thing: its number, after its name unless the citation has a `-`.
     /// Or its title, if it is a heading without a number.
     fn one(&mut self, c: &Citation, ctx: &mut Ctx) -> Option<Vec<Inline>> {
-        if self.page {
-            let bare = c.mode == CitationMode::SuppressAuthor;
-            let place = crate::page::place(&c.id, bare.then_some("number"), self.all_kinds);
-            return Some(vec![place]);
-        }
         let (id, capital) = self.meant(&c.id);
         if self.index.goes_by_title(&id) {
             return self.title(&id, ctx);
