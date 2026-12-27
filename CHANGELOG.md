@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.3.0 (2026-12-27)
 
 - `\ref{id}` and `\eqref{id}` inside a formula are the number, in every format:
   outside LaTeX they stayed as they were, to a label that is not there.
