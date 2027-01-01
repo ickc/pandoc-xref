@@ -24,6 +24,7 @@
 - \(#link(<eq:a>)[1])
 - \(see Figure~#link(<fig:a>)[1], left)
 - Figure~#link(<fig:a>)[1] (left)
+- #link(<fig:a>)[1] (left), #link(<fig:a>)[1] (left\; Figure~#link(<fig:b>)[2]) and #link(<fig:a>)[1], left
 - \(Figure~#link(<fig:a>)[1]\; Figure~#link(<fig:b>)[2])
 - Figures #link(<fig:a>)[1], #link(<fig:b>)[2]
 - Figure~#link(<fig:a>)[1] (Figure~#link(<fig:b>)[2])

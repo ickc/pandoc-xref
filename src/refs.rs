@@ -257,10 +257,21 @@ impl Refs {
         if cite.citations.is_empty() || !cite.citations.iter().all(|c| self.known(&c.id)) {
             return None;
         }
+        // A bare `-@a [p. 3]` has the mode of `[-@a, p. 3]`; only what was
+        // typed, which pandoc keeps without the hyphen, says that it is in the
+        // sentence.
+        let bare = match cite.citations[0].mode {
+            CitationMode::AuthorInText => true,
+            CitationMode::SuppressAuthor => {
+                let typed = panir::stringify(&cite.content);
+                typed.starts_with('@') || typed.starts_with("-@")
+            }
+            CitationMode::NormalCitation => false,
+        };
         let mut out: Vec<Inline> = vec![];
         let mut rest: Vec<Vec<Inline>> = vec![];
         for (i, c) in cite.citations.iter().enumerate() {
-            if i == 0 && c.mode == CitationMode::AuthorInText {
+            if i == 0 && bare {
                 // in the sentence; what follows in brackets is in parentheses
                 out = self.one(c, ctx)?;
                 if !c.suffix.is_empty() {
@@ -279,23 +290,24 @@ impl Refs {
         if rest.is_empty() {
             return Some(out);
         }
-        if !out.is_empty() {
+        if bare {
             out.push(Inline::Space);
         }
-        let named = cite
-            .citations
-            .iter()
-            .any(|c| c.mode != CitationMode::SuppressAuthor);
-        if named {
+        let parens = bare
+            || cite
+                .citations
+                .iter()
+                .any(|c| c.mode != CitationMode::SuppressAuthor);
+        if parens {
             out.push("(".into());
         }
         for (i, part) in rest.into_iter().enumerate() {
             if i > 0 {
-                out.extend([if named { ";" } else { "," }.into(), Inline::Space]);
+                out.extend([if parens { ";" } else { "," }.into(), Inline::Space]);
             }
             out.extend(part);
         }
-        if named {
+        if parens {
             out.push(")".into());
         }
         Some(out)

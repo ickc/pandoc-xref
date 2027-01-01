@@ -20,6 +20,7 @@ Italic: @fig:a, [@fig:a], [-@eq:a], [see *really* @fig:a, left] and [$$c$$]{#eq:
 - -@eq:a
 - [see @fig:a, left]
 - @fig:a [left]
+- -@fig:a [left], -@fig:a [left; @fig:b] and [-@fig:a, left]
 - [@fig:a; @fig:b]
 - Figures [-@fig:a; -@fig:b]
 - @fig:a [@fig:b]

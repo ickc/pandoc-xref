@@ -14,6 +14,7 @@ c  (2)
 - (1)
 - (see Figure 1, left)
 - Figure 1 (left)
+- 1 (left), 1 (left; Figure 2) and 1, left
 - (Figure 1; Figure 2)
 - Figures 1, 2
 - Figure 1 (Figure 2)

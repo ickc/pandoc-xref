@@ -14,6 +14,7 @@
 - ([1](#eq:a))
 - (see Figure [1](#fig:a), left)
 - Figure [1](#fig:a) (left)
+- [1](#fig:a) (left), [1](#fig:a) (left; Figure [2](#fig:b)) and [1](#fig:a), left
 - (Figure [1](#fig:a); Figure [2](#fig:b))
 - Figures [1](#fig:a), [2](#fig:b)
 - Figure [1](#fig:a) (Figure [2](#fig:b))
