@@ -4,12 +4,28 @@
 use std::collections::{BTreeSet, HashMap};
 
 use panir::{
-    Attr, Citation, CitationMode, Cite, Ctx, Filter, Inline, Link, Order, Target, stringify,
+    Attr, Block, Citation, CitationMode, Cite, Ctx, Filter, Inline, Link, Order, Pandoc, Target,
+    stringify,
 };
 
 use crate::kinds::capitalised;
 use crate::theorems::PORTING_GUIDE;
-use crate::warn;
+use crate::{LONGEST, is_short, warn};
+
+/// How long an id in math may be, with its command, in bytes.
+const LONGEST_ID: usize = 1000;
+
+/// How much the references to titles may copy, in all (`size`): so much for
+/// each, and a good deal more. So what a document takes is in proportion to
+/// its text, however long a title is and however often it is referred to, or
+/// has others in it.
+const TITLE_FOR_EACH: usize = 500;
+const TITLES_ANYWAY: usize = 10_000_000;
+
+/// How much there is of a title, as its JSON in bytes.
+fn size(title: &[Inline]) -> usize {
+    panir::to_string(&Pandoc::new(vec![Block::Plain(title.to_vec())])).len()
+}
 
 /// A numbered thing, as a reference prints it.
 pub(crate) struct Entry {
@@ -28,7 +44,7 @@ pub(crate) struct Index {
     /// By id, their names.
     pub unnumbered: HashMap<String, String>,
     /// By id, the id of what it is part of, where only that is in the output.
-    pub part_of: HashMap<String, String>,
+    part_of: HashMap<String, String>,
     /// By id, what a heading says, a caption, or the note of a theorem.
     titles: HashMap<String, Vec<Inline>>,
     /// The headings with no number, which a citation calls by their titles.
@@ -59,6 +75,14 @@ impl Index {
     pub fn insert_title(&mut self, id: &str, title: &[Inline]) {
         if !id.is_empty() && !title.is_empty() && !self.titles.contains_key(id) {
             self.titles.insert(id.into(), title.to_vec());
+        }
+    }
+
+    /// (of a thing whose id is not one to repeat at each reference, nothing:
+    /// then they link to the part's own)
+    pub fn insert_part(&mut self, id: &str, of: &str) {
+        if is_short(of, LONGEST) {
+            self.part_of.insert(id.into(), of.into());
         }
     }
 
@@ -125,6 +149,8 @@ pub(crate) struct Refs {
     pub all_kinds: bool,
     /// How many titles we are in, each in the one before.
     within: usize,
+    /// How much of titles may still be copied.
+    spare: usize,
     /// The ids warned about.
     warned: BTreeSet<String>,
     /// What comes before the colon of the known ids (`fig`).
@@ -151,6 +177,7 @@ impl Refs {
             beamer: false,
             all_kinds,
             within: 0,
+            spare: TITLES_ANYWAY,
             warned: BTreeSet::new(),
             prefixes,
         }
@@ -185,7 +212,16 @@ impl Refs {
         }
         // (a title in a title, and no deeper: each could have the one before
         // it twice, or itself)
-        if self.within == 2 {
+        if self.within == 2 || self.spare == 0 {
+            return None;
+        }
+        // (not for one in a title, which is written again with each)
+        let own = if self.within == 0 { TITLE_FOR_EACH } else { 0 };
+        self.spare = (self.spare + own).saturating_sub(size(title));
+        if self.spare == 0 {
+            warn(format!(
+                "the references to titles, such as {id}'s, copy too much; this one and those after it are left as they are"
+            ));
             return None;
         }
         let mut title = title.clone();
@@ -323,7 +359,10 @@ impl Refs {
         while let Some(at) = rest.find('\\') {
             let (before, from) = rest.split_at(at);
             out.push_str(before);
-            let end = from.find('}').map_or(from.len(), |e| e + 1);
+            // (no further than an id may be: there may be a backslash for each
+            // character, and no brace)
+            let end = from.bytes().take(LONGEST_ID).position(|b| b == b'}');
+            let end = end.map_or(0, |e| e + 1);
             let entry = match raw_ref(&from[..end]) {
                 Some((kind @ ("ref" | "eqref"), id)) => {
                     self.index.entries.get(id).map(|e| (kind == "eqref", e))
