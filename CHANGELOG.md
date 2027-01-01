@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `number-sections: false` in the metadata says that the sections are not
+  numbered, where pandoc, which does not tell a filter, is given no
+  `--number-sections`: theorems within sections are then 0.1, 0.2, ..., as in
+  LaTeX. A host that tells the filter is believed first.
+
 ## 0.3.1 (2027-01-01)
 
 - `-@fig:a [left]`, the number in the sentence with a locator, is "1 (left)", as

@@ -1238,7 +1238,7 @@ impl Theorems {
             .any(|c| c.depth >= c.first as f64 && options.numbered_depth < c.first as f64)
         {
             warn(
-                "theorems are numbered within sections that are not numbered, so their numbers start with 0 as in LaTeX; pass -N (--number-sections)",
+                "theorems are numbered within sections that are not numbered, so their numbers start with 0 as in LaTeX; number the sections (--number-sections)",
             );
         }
         if latex {

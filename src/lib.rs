@@ -92,7 +92,7 @@ pub fn xref(doc: &mut Pandoc, conversion: &Conversion) -> Result<(), FilterError
         _ => Output::Other,
     };
     let latex = output == Output::Latex;
-    let writer = Writer::of(conversion);
+    let writer = Writer::of(conversion, &doc.meta);
     let kinds = Kinds::new(&doc.meta, &writer, latex);
     let all_kinds = kinds.is_some();
     let theorems = match doc.meta.contains_key("amsthm") {

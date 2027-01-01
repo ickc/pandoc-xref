@@ -34,7 +34,8 @@ pub(crate) fn depth_of(unit: &str) -> Option<i64> {
 /// The writer's options: the conversion's options (defaults-file keys) where
 /// a host running the filter in process knows them, else its
 /// `writer_options`, which libpandoc gives every filter it runs. Plain pandoc
-/// gives a JSON filter neither.
+/// gives a JSON filter neither: then the document's metadata can say
+/// `number-sections`.
 #[derive(Default)]
 pub(crate) struct Writer {
     /// `None`: not told.
@@ -48,13 +49,20 @@ pub(crate) struct Writer {
 }
 
 impl Writer {
-    pub fn of(conversion: &Conversion) -> Self {
+    pub fn of(conversion: &Conversion, meta: &Meta) -> Self {
         let Some(o) = conversion
             .options
             .as_ref()
             .or(conversion.writer_options.as_ref())
         else {
-            return Writer::default();
+            return Writer {
+                number_sections: match meta.get("number-sections").map(stringify).as_deref() {
+                    Some("true") => Some(true),
+                    Some("false") => Some(false),
+                    _ => None,
+                },
+                ..Writer::default()
+            };
         };
         let variable = |name: &str| {
             Some(&o["variables"][name])
@@ -138,7 +146,33 @@ impl Sections {
 
 #[cfg(test)]
 mod tests {
-    use super::Sections;
+    use super::{Sections, Writer};
+    use panir::{Conversion, Meta, MetaValue};
+
+    /// What the host does, else what the document says, else nothing.
+    #[test]
+    fn who_says_that_sections_are_numbered() {
+        let said = |host: Option<bool>, meta: Option<MetaValue>| {
+            let host = host.map(|n| format!("{{\"number-sections\": {n}}}"));
+            let conversion = Conversion::from_parts(None, |k| {
+                host.clone().filter(|_| k == "PANDOC_WRITER_OPTIONS")
+            });
+            let meta = meta.map(|v| ("number-sections".into(), v));
+            Writer::of(&conversion, &meta.into_iter().collect::<Meta>()).number_sections
+        };
+        let yes = Some(MetaValue::MetaBool(true));
+        let no = Some(MetaValue::MetaBool(false));
+        assert_eq!(said(None, None), None);
+        assert_eq!(said(None, yes.clone()), Some(true));
+        assert_eq!(said(None, no.clone()), Some(false));
+        assert_eq!(
+            said(None, Some(MetaValue::MetaString("false".into()))),
+            Some(false)
+        );
+        assert_eq!(said(None, Some(MetaValue::MetaString("2".into()))), None);
+        assert_eq!(said(Some(true), no), Some(true));
+        assert_eq!(said(Some(false), yes), Some(false));
+    }
 
     #[test]
     fn as_pandoc_numbers_sections() {
