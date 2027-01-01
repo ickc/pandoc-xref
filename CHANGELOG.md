@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `-@fig:a [left]`, the number in the sentence with a locator, is "1 (left)", as
+  `@fig:a [left]` is "Figure 1 (left)"; it was "1left".
+
 ## 0.3.0 (2026-12-27)
 
 - `\ref{id}` and `\eqref{id}` inside a formula are the number, in every format:
