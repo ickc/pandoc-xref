@@ -313,7 +313,13 @@ one, format it before and after, and the difference is the porting.
 - With parts at the top, other formats number a chapter within its part, as
   pandoc numbers its heading, where LaTeX goes on through the parts.
 - Section numbers are those of `--number-sections`. Without it the headings
-  have none to match.
+  have none to match. pandoc does not tell a filter whether it was given: the
+  filter takes sections as numbered. If they are not, and theorems are counted
+  within them, say so with `number-sections: false` in the metadata (or `-M
+  number-sections=false`), and the theorems are 0.1, 0.2, ..., as LaTeX has
+  them. [para](https://github.com/ickc/parasite) and
+  [libpandoc](https://github.com/ickc/libpandoc) tell the filter, and the
+  metadata is then not asked.
 - In Word, the subfigures of a figure are all in one row.
 - A title in LaTeX is what LaTeX's `\nameref` prints: of an `.unnumbered`
   heading with a footnote, the footnote again; of a heading with emphasis

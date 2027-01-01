@@ -1,0 +1,10 @@
+One
+
+Theorem 0.1. First.
+
+Two
+
+Theorem 0.2. Second.
+
+Theorem 0.1 and Theorem 0.2.
+%% [pandoc-xref] warning: theorems are numbered within sections that are not numbered, so their numbers start with 0 as in LaTeX; number the sections (--number-sections)
