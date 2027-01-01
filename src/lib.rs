@@ -64,8 +64,31 @@ const CSS: &str = "<style>
 :where(.xref-row > figure) { box-sizing: border-box; margin: 0; padding: 0 0.5%; }
 </style>";
 
+/// How long a text may be, in characters, that the document has once and its
+/// output at each figure, theorem or reference: a name, a tag. (Without an
+/// end to it, what a document becomes grows with the square of its size.)
+const LONGEST: usize = 100;
+/// The same for the end-of-proof symbol, which is TeX.
+const LONGEST_TEX: usize = 1000;
+
+fn is_short(text: &str, longest: usize) -> bool {
+    text.chars().nth(longest).is_none()
+}
+
+/// A text of the metadata, if it is not too long to be written many times.
+fn short(text: String, longest: usize, what: &str) -> Option<String> {
+    let fits = is_short(&text, longest);
+    if !fits {
+        warn(format!(
+            "{what} is longer than {longest} characters; ignoring it"
+        ));
+    }
+    fits.then_some(text)
+}
+
 fn warn(message: impl std::fmt::Display) {
-    eprintln!("[pandoc-xref] warning: {message}");
+    // (cut, as it may hold a name of any length, and there may be many)
+    eprintln!("[pandoc-xref] warning: {message:.1000}");
 }
 
 fn add_header_include(meta: &mut Meta, block: Block, at_start: bool) {

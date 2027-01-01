@@ -20,7 +20,7 @@ use panir::{
 };
 
 use crate::writer::{Writer, depth_of};
-use crate::{HTML_LIKE, add_header_include, warn};
+use crate::{HTML_LIKE, LONGEST, LONGEST_TEX, add_header_include, short, warn};
 
 /// Keys of the metadata that are options, not styles.
 const OPTION_KEYS: [&str; 8] = [
@@ -34,6 +34,11 @@ const OPTION_KEYS: [&str; 8] = [
     "qed_symbol",
 ];
 const CSS: &str = "<style>\n:where(.amsthm-qed) { float: right; }\n</style>";
+
+/// The deepest heading level in a theorem's number (as [`Sections`] has it).
+///
+/// [`Sections`]: crate::writer::Sections
+const DEEPEST: f64 = 100.0;
 
 pub(crate) const PORTING_GUIDE: &str = "https://ickc.github.io/pandoc-amsthm/porting.html";
 
@@ -398,7 +403,8 @@ pub(crate) struct Theorems {
     counter_depth: f64,
     ignored_headings: BTreeSet<String>,
     header_counters: BTreeMap<i64, i64>,
-    theorem_counters: HashMap<String, i64>,
+    /// Each with what it is numbered within.
+    theorem_counters: HashMap<String, (Counter, i64)>,
     /// An info attribute with markup, once a document.
     warned_info: bool,
 }
@@ -423,6 +429,8 @@ fn read_font(value: Option<&MetaValue>, place: &str) -> Vec<Font> {
     for v in items(value) {
         let name = stringify(v);
         match Font::named(&name) {
+            // (twice is no more than once)
+            Some(f) if font.contains(&f) => {}
             Some(f) => font.push(f),
             None if name == "normal" => {}
             None => warn(format!(
@@ -446,6 +454,9 @@ fn read_styles(value: Option<&MetaValue>) -> (BTreeMap<String, Style>, Vec<Strin
     let mut entries: Vec<_> = map.iter().collect();
     entries.sort_by(|a, b| a.0.cmp(b.0));
     for (name, spec) in entries {
+        let Some(name) = short(name.to_string(), LONGEST, "amsthm: a style's name") else {
+            continue;
+        };
         let name = name.as_str();
         if OPTION_KEYS.contains(&name) {
             warn(format!(
@@ -463,7 +474,8 @@ fn read_styles(value: Option<&MetaValue>) -> (BTreeMap<String, Style>, Vec<Strin
                     .get("headfont")
                     .map_or_else(|| vec![Font::Bold], |v| read_font(Some(v), &place)),
                 bodyfont: read_font(settings.get("bodyfont"), &place),
-                headpunct: get("headpunct", "."),
+                headpunct: short(get("headpunct", "."), LONGEST, "amsthm: a headpunct")
+                    .unwrap_or_else(|| ".".into()),
                 headspace: get("headspace", " "),
                 above: get("above", ""),
                 below: get("below", ""),
@@ -522,7 +534,12 @@ fn read_options(meta: &Meta, writer: &Writer) -> Result<Theorems, String> {
     let name_to_text: HashMap<String, String> = match opt.get("name_to_text") {
         Some(MetaValue::MetaMap(map)) => map
             .iter()
-            .map(|(k, v)| (meta_key(k), stringify(v)))
+            .filter_map(|(k, v)| {
+                Some((
+                    meta_key(k),
+                    short(stringify(v), LONGEST, "amsthm: a name's text")?,
+                ))
+            })
             .collect(),
         // (`name_to_text:` or `""` names nothing)
         None => HashMap::new(),
@@ -541,7 +558,10 @@ fn read_options(meta: &Meta, writer: &Writer) -> Result<Theorems, String> {
                     .collect(),
                 None,
             ),
-            Some(other) => (HashMap::new(), Some(stringify(other))),
+            Some(other) => (
+                HashMap::new(),
+                short(stringify(other), LONGEST, "amsthm: the parent_counter"),
+            ),
             None => (HashMap::new(), None),
         };
     let parent_of = |name: &str| {
@@ -611,6 +631,11 @@ fn read_options(meta: &Meta, writer: &Writer) -> Result<Theorems, String> {
     // babel's)
     let proof_name = name_to_text.get("proof").filter(|n| !n.is_empty()).cloned();
     theorems.push(Theorem::proof(proof_name.as_deref()));
+    theorems.retain(|t: &Theorem| {
+        [&t.env_name, t.counter_name()]
+            .iter()
+            .all(|name| short(name.to_string(), LONGEST, "amsthm: a name").is_some())
+    });
     let by_class: HashMap<String, usize> = theorems
         .iter()
         .enumerate()
@@ -621,7 +646,9 @@ fn read_options(meta: &Meta, writer: &Writer) -> Result<Theorems, String> {
     // with parts at level 1: a part steps no other counter, and is in a
     // theorem's number only when theorems are numbered within parts
     let part_level = (top == "part").then_some(1);
-    let explicit = panir::given(opt.get("counter_depth")).and_then(|v| lua_number(&stringify(v)));
+    let explicit = panir::given(opt.get("counter_depth"))
+        .and_then(|v| lua_number(&stringify(v)))
+        .map(|depth| depth.min(DEEPEST));
     let mut counters = BTreeMap::new();
     let mut counter_depth = explicit.unwrap_or(0.0);
     for t in theorems
@@ -677,7 +704,8 @@ fn read_options(meta: &Meta, writer: &Writer) -> Result<Theorems, String> {
             let mut texts = Texts::default();
             panir::apply(&mut inlines_of(v)?, &mut texts, None).map_err(|e| e.to_string())?;
             if !texts.0.is_empty() {
-                qed_symbol = texts.0.join(" ");
+                let symbol = short(texts.0.join(" "), LONGEST_TEX, "amsthm: the qed_symbol");
+                qed_symbol = symbol.unwrap_or(qed_symbol);
             }
         }
         Some(_) => warn("qed_symbol is not math or text; ignoring it"),
@@ -814,10 +842,10 @@ impl Theorems {
         let mut number = None;
         if theorem.numbered {
             let name = theorem.counter_name().to_string();
-            let count = self.theorem_counters.entry(name.clone()).or_insert(0);
+            let counter = self.counters.get(&name).copied().unwrap_or_default();
+            let (_, count) = self.theorem_counters.entry(name).or_insert((counter, 0));
             *count += 1;
             let count = *count;
-            let counter = self.counters.get(&name).copied().unwrap_or_default();
             let mut parts: Vec<String> = (counter.first..=counter.depth.floor() as i64)
                 .map(|level| {
                     let n = self.header_counters.get(&level).copied().unwrap_or(0);
@@ -1306,9 +1334,6 @@ fn count(h: &panir::Header, o: &mut Theorems) {
         }
     }
     // restart each counter numbered within this level or above it
-    for (name, c) in &o.counters {
-        if c.first <= level && level as f64 <= c.depth {
-            o.theorem_counters.remove(name);
-        }
-    }
+    o.theorem_counters
+        .retain(|_, (c, _)| !(c.first <= level && level as f64 <= c.depth));
 }

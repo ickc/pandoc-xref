@@ -12,6 +12,7 @@ use panir::{
 
 use crate::kinds::capitalised;
 use crate::refs::uncapitalised;
+use crate::{LONGEST, short};
 
 /// pandoc-crossref's prefixes of ids, and the kinds they are.
 const PREFIXES: [(&str, &str); 5] = [
@@ -140,19 +141,20 @@ fn port_meta(meta: &mut Meta) -> (Names, Names) {
                 continue;
             };
             // (one name, or the singular and the plural)
-            let Some(name) = items(&value).first().map(stringify) else {
+            let name = |v| short(stringify(v), LONGEST, key);
+            let Some(singular) = items(&value).first().and_then(name) else {
                 continue;
             };
             if setting == "reference" {
-                names.insert(*kind, name.clone());
-                if let Some(plural) = items(&value).get(1) {
-                    plurals.insert(*kind, stringify(plural));
+                names.insert(*kind, singular.clone());
+                if let Some(plural) = items(&value).get(1).and_then(name) {
+                    plurals.insert(*kind, plural);
                 }
             }
             kinds
                 .entry(kind)
                 .or_default()
-                .insert(setting.into(), name.into());
+                .insert(setting.into(), singular.into());
         }
     }
     let chapters = meta.remove("chapters").map(|v| stringify(&v));

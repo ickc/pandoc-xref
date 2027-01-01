@@ -7,6 +7,13 @@
   `--number-sections`: theorems within sections are then 0.1, 0.2, ..., as in
   LaTeX. A host that tells the filter is believed first.
 
+- What a small document becomes is in proportion to its text. A name, a tag or a
+  style's punctuation of more than 100 characters (1000 for `qed_symbol`) is
+  ignored, with a warning but for a tag; the references to titles copy 10 MB in
+  all, and 500 bytes more for each, and past that stay as they are, with a
+  warning; `counter_depth` is 100 at most. Before, 100 KB could take all the
+  memory there was.
+
 ## 0.3.1 (2027-01-01)
 
 - `-@fig:a [left]`, the number in the sentence with a locator, is "1 (left)", as

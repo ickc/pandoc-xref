@@ -9,8 +9,8 @@ use panir::{
 use crate::kinds::Kinds;
 use crate::refs::{Entry, Index};
 use crate::theorems::Theorems;
-use crate::warn;
 use crate::writer::Sections;
+use crate::{LONGEST, is_short, warn};
 
 /// How the output is written.
 #[derive(Clone, Copy, PartialEq)]
@@ -606,7 +606,7 @@ impl Numberer {
             let counted = tag.is_some() || without == body;
             for id in &labels {
                 if !latex && *id != first {
-                    self.index.part_of.insert(id.clone(), first.clone());
+                    self.index.insert_part(id, &first);
                 }
                 if !counted {
                     self.index.insert_unnumbered(id, &called);
@@ -685,7 +685,7 @@ impl Numberer {
         let (number, tex) = self.equation_number(tag.as_deref())?;
         ids.retain(|label| *label != id);
         for label in &ids {
-            self.index.part_of.insert(label.clone(), id.clone());
+            self.index.insert_part(label, &id);
         }
         for id in std::iter::once(&id).chain(&ids) {
             let entry = Entry {
@@ -943,7 +943,8 @@ fn braced(text: &str) -> Option<(&str, &str)> {
     None
 }
 
-/// Takes the `\tag{...}` out of an equation, if it has one and only one.
+/// Takes the `\tag{...}` out of an equation, if it has one and only one, and
+/// not one too long for a number.
 fn take_tag(math: &str) -> (String, Option<String>) {
     let none = || (math.to_string(), None);
     let mut found = None;
@@ -960,6 +961,9 @@ fn take_tag(math: &str) -> (String, Option<String>) {
     let Some((tag, after)) = braced(&math[i + command.len()..]) else {
         return none();
     };
+    if !is_short(tag, LONGEST) {
+        return none();
+    }
     let body = format!("{}{}", math[..i].trim_end(), after);
     (body, Some(tag.to_string()))
 }
@@ -1078,6 +1082,8 @@ mod tests {
         assert_eq!(t("a \\tag{1} b \\tag{2}").1, None);
         assert_eq!(t("a \\tagged{1}").1, None);
         assert_eq!(t("a \\tag{1").1, None);
+        // too long
+        assert_eq!(t(&format!("a \\tag{{{}}}", "b".repeat(101))).1, None);
     }
 
     #[test]

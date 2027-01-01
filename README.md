@@ -330,6 +330,9 @@ one, format it before and after, and the difference is the porting.
   that refer to each other have no end in LaTeX.
 - An id given twice: a reference goes to the first, in LaTeX to the last.
   The filter warns.
+- A name or a tag of more than 100 characters is not used, and references copy
+  some 10 MB of titles at most and a few words more for each reference, so that
+  no small document becomes a huge one.
 
 ## Development
 

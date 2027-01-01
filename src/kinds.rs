@@ -5,8 +5,8 @@ use std::collections::{BTreeSet, HashMap};
 
 use panir::{Block, Meta, MetaValue, stringify};
 
-use crate::warn;
 use crate::writer::{Sections, Writer, depth_of};
+use crate::{LONGEST, short, warn};
 
 /// The kinds that need no declaring, with their names.
 const BUILT_IN: [(&str, &str); 7] = [
@@ -82,20 +82,28 @@ impl Kinds {
                 .entry(class.to_string())
                 .or_insert_with(|| Kind::new(&capitalised(class)));
             let MetaValue::MetaMap(settings) = value else {
-                kind.call(&stringify(value));
+                if let Some(name) = short(stringify(value), LONGEST, "xref: a name") {
+                    kind.call(&name);
+                }
                 continue;
             };
             for (key, value) in settings.iter() {
                 let text = stringify(value);
                 match key.as_str() {
-                    "name" => kind.call(&text),
+                    "name" => {
+                        if let Some(name) = short(text, LONGEST, "xref: a name") {
+                            kind.call(&name);
+                        }
+                    }
                     "reference" => {}
                     "within" => units.push((class.to_string(), unit_text(value))),
                     _ => warn(format!("xref: {class} has no setting {key}; ignoring it")),
                 }
             }
-            if let Some(value) = settings.get("reference") {
-                kind.reference = stringify(value);
+            if let Some(value) = settings.get("reference")
+                && let Some(name) = short(stringify(value), LONGEST, "xref: a reference's name")
+            {
+                kind.reference = name;
             }
         }
         let every = map.get("within").map(unit_text);
