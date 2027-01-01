@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (2027-01-01)
 
 - `-@fig:a [left]`, the number in the sentence with a locator, is "1 (left)", as
   `@fig:a [left]` is "Figure 1 (left)"; it was "1left".
